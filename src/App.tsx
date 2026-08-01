@@ -8,6 +8,7 @@ import {
 import { checklistGroups, confirmedChecklistState, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
 
 type Tab = 'home' | 'schedule' | 'bookings' | 'checklist' | 'tools'
+const PRIVATE_BUDGET_ROUTE_KEY = 'sJgohu0DXbjJ_lLK'
 
 type WeatherData = {
   current: { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number }
@@ -60,9 +61,12 @@ const formatKrwReading = (value: number) => {
 }
 
 function App() {
+  const [showPrivateBudget] = useState(() => new URLSearchParams(window.location.search).get('budget') === PRIVATE_BUDGET_ROUTE_KEY)
   const [activeTab, setActiveTab] = useState<Tab>(() => {
-    const requested = new URLSearchParams(window.location.search).get('tab')
-    return tabItems.some((item) => item.id === requested) ? requested as Tab : 'home'
+    const params = new URLSearchParams(window.location.search)
+    const requested = params.get('tab')
+    if (tabItems.some((item) => item.id === requested)) return requested as Tab
+    return params.get('budget') === PRIVATE_BUDGET_ROUTE_KEY ? 'tools' : 'home'
   })
   const [selectedDay, setSelectedDay] = useState(() => {
     const requestedDay = Number(new URLSearchParams(window.location.search).get('day'))
@@ -122,7 +126,11 @@ function App() {
 
   const goTab = (tab: Tab) => {
     setActiveTab(tab)
-    window.history.replaceState(null, '', tab === 'home' ? window.location.pathname : `${window.location.pathname}?tab=${tab}`)
+    const params = new URLSearchParams()
+    if (tab !== 'home' || showPrivateBudget) params.set('tab', tab)
+    if (showPrivateBudget) params.set('budget', PRIVATE_BUDGET_ROUTE_KEY)
+    const query = params.toString()
+    window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -135,7 +143,7 @@ function App() {
         {activeTab === 'schedule' && <ScheduleView selectedDay={selectedDay} setSelectedDay={setSelectedDay} setSelectedItem={setSelectedItem} setSelectedReservation={setSelectedReservation} openMap={openMap} />}
         {activeTab === 'bookings' && <BookingsView setSelectedReservation={setSelectedReservation} showSchedule={(day) => { setSelectedDay(day); goTab('schedule') }} />}
         {activeTab === 'checklist' && <ChecklistView checked={checked} setChecked={setChecked} total={checklistTotal} done={checklistDone} />}
-        {activeTab === 'tools' && <ToolsView weather={weather} weatherError={weatherError} refreshWeather={loadWeather} rate={rate} rateError={rateError} refreshRate={loadRate} amount={vndAmount} setAmount={setVndAmount} />}
+        {activeTab === 'tools' && <ToolsView weather={weather} weatherError={weatherError} refreshWeather={loadWeather} rate={rate} rateError={rateError} refreshRate={loadRate} amount={vndAmount} setAmount={setVndAmount} showPrivateBudget={showPrivateBudget} />}
       </main>
 
       <nav className="bottom-nav" aria-label="주요 메뉴">
@@ -304,7 +312,7 @@ function ChecklistView({ checked, setChecked, total, done }: { checked: Record<s
   </div>
 }
 
-function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, refreshRate, amount, setAmount }: { weather: WeatherData | null; weatherError: boolean; refreshWeather: () => Promise<void>; rate: RateData | null; rateError: boolean; refreshRate: () => Promise<void>; amount: number; setAmount: (value: number) => void }) {
+function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, refreshRate, amount, setAmount, showPrivateBudget }: { weather: WeatherData | null; weatherError: boolean; refreshWeather: () => Promise<void>; rate: RateData | null; rateError: boolean; refreshRate: () => Promise<void>; amount: number; setAmount: (value: number) => void; showPrivateBudget: boolean }) {
   const [manualRate, setManualRate] = useState(() => localStorage.getItem('nha-trang-custom-rate') || '')
   const [direction, setDirection] = useState<'vnd' | 'krw'>(() => new URLSearchParams(window.location.search).get('currency') === 'krw' ? 'krw' : 'vnd')
   const [krwAmount, setKrwAmount] = useState(10000)
@@ -338,7 +346,7 @@ function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, ref
   }, [exchangedAmount])
 
   return <div className="view page-view tools-view">
-    <header className="page-header dark-header"><p className="eyebrow">LOCAL COMPANION</p><h1>현지 도구</h1><p>날씨·환율·여행 경비까지 한곳에서 확인해요.</p></header>
+    <header className="page-header dark-header"><p className="eyebrow">LOCAL COMPANION</p><h1>현지 도구</h1><p>{showPrivateBudget ? '날씨·환율·여행 경비까지 한곳에서 확인해요.' : '날씨와 환율을 여행 중 바로 확인해요.'}</p></header>
     <div className="tools-content">
       <section className="weather-card">
         <div className="tool-heading"><div><span className="tool-icon"><Cloud size={21} /></span><div><small>실시간 날씨</small><h2>나트랑</h2></div></div><button aria-label="날씨 새로고침" onClick={() => void refreshWeather()}><RefreshCw size={18} /></button></div>
@@ -358,7 +366,7 @@ function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, ref
           <p className="source-note">API 환율: 1만 동 = {formatNumber(marketRatePerTenThousand ?? 0)}원 · 실제 환전·카드 결제 환율과 다를 수 있어요</p></> : <div className="tool-loading">{rateError ? <><CircleAlert size={22} /><span>환율을 불러오지 못했어요.</span><button onClick={() => void refreshRate()}>다시 시도</button></> : <><RefreshCw size={22} className="spin" /><span>환율 확인 중…</span></>}</div>}
       </section>
 
-      <section className="budget-planner-card">
+      {showPrivateBudget && <section className="budget-planner-card">
         <div className="tool-heading"><div><span className="tool-icon budget-bg"><PiggyBank size={21} /></span><div><small>가족 5명 여행 예산</small><h2>트래블월렛 환전 계획</h2></div></div><span className="budget-goal-badge">목표 3천만 동</span></div>
 
         <div className="budget-target">
@@ -379,7 +387,7 @@ function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, ref
         <div className="budget-advice"><Info size={18} /><p><strong>조금씩 나눠 충전하면 돼요.</strong><span>여행 전 환율을 보며 2,500만 동까지 나눠 충전하고, 필요하면 500만 동을 추가해 총 3,000만 동을 맞춰요. 전액을 현금으로 들고 가는 뜻은 아니에요.</span></p></div>
         <div className="cash-plan"><Banknote size={19} /><p><strong>현지 첫 현금은 700만~800만 동</strong><span>{appliedRatePerTenThousand ? `한화 약 ${formatNumber(budgetToKrw(7000000))}~${formatNumber(budgetToKrw(8000000))}원` : '환율 확인 중'} · VPBank ATM에서 수수료를 확인하고 인출해요.</span></p></div>
         <p className="prepaid-note">머드스파 300만 동과 코이팜 305만 동이 이미 결제됐다면 목표에서 <strong>605만 동</strong>을 빼도 돼요.</p>
-      </section>
+      </section>}
 
       <section className="payment-guide-card">
         <div className="tool-heading"><div><span className="tool-icon wallet-bg"><WalletCards size={20} /></span><div><small>우리 가족 결제 수단</small><h2>트래블월렛 카드 1장</h2></div></div><span className="checked-date">8월 1일 확인</span></div>
