@@ -195,6 +195,8 @@ export const checklistGroups: ChecklistGroup[] = [
   { title: '서류 & 앱', emoji: '📱', items: [
     { id: 'doc-passport', label: '여권 · 항공권', priority: true },
     { id: 'doc-insurance', label: '여행자보험' },
+    { id: 'doc-travelwallet', label: '트래블월렛 실물카드', note: '카드 활성화 · 비밀번호 · ATM 한도 확인', priority: true },
+    { id: 'money-vnd', label: '베트남 동 나눠서 환전', note: '목표 3,000만 동 · 환율을 보며 분할 충전', priority: true },
     { id: 'app-grab', label: 'Grab 설치 및 카드 등록' },
     { id: 'app-delivery', label: '배달K 앱 설치' },
     { id: 'app-kakao', label: '예약용 카카오톡 채널 추가' },

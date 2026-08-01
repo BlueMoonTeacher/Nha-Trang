@@ -220,13 +220,14 @@ main { min-height: 100vh; }
 .tools-view { background: #f2f0ea; }
 .tools-content { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .tools-content > * { width: 100%; min-width: 0; }
-.weather-card, .converter-card, .payment-guide-card, .tips-card { border-radius: 22px; padding: 17px; background: var(--paper); border: 1px solid #e7e8e1; }
+.weather-card, .converter-card, .budget-planner-card, .payment-guide-card, .tips-card { border-radius: 22px; padding: 17px; background: var(--paper); border: 1px solid #e7e8e1; }
 .weather-card { background: linear-gradient(145deg, #135852, #0c403d); color: white; border: 0; box-shadow: 0 13px 26px rgba(12,64,61,.15); }
 .tool-heading { display: flex; align-items: center; justify-content: space-between; }
 .tool-heading > div { display: flex; align-items: center; min-width: 0; }
 .tool-heading > button { width: 34px; height: 34px; border: 0; border-radius: 11px; display: grid; place-items: center; background: rgba(255,255,255,.09); color: inherit; cursor: pointer; }
 .tool-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: rgba(255,255,255,.1); color: #8fe0d4; margin-right: 10px; }
 .tool-icon.coral-bg { color: #d7664d; background: #ffebe3; }
+.tool-icon.budget-bg { color: #a9631d; background: #fff0cf; }
 .tool-icon.yellow-bg { color: #ba7c15; background: #fff1cc; }
 .tool-icon.wallet-bg { color: #4b52a4; background: #eceeff; }
 .tool-heading small { display: block; font-size: 8px; opacity: .65; }
@@ -251,7 +252,7 @@ main { min-height: 100vh; }
 .condition-word { text-align: right; font: 700 18px/1.05 'DM Sans'; letter-spacing: .13em; color: #8fe0d4; }
 .condition-word small { font: 600 7px 'DM Sans'; letter-spacing: .16em; color: #92b5b0; }
 .source-note { text-align: center; margin: 13px 0 0; font-size: 8px; color: #92a8a4; }
-.converter-card .tool-heading > button, .payment-guide-card .tool-heading > button, .tips-card .tool-heading > button { background: #f2f3ef; color: #768582; }
+.converter-card .tool-heading > button, .budget-planner-card .tool-heading > button, .payment-guide-card .tool-heading > button, .tips-card .tool-heading > button { background: #f2f3ef; color: #768582; }
 .money-input, .money-result { display: flex; flex-direction: column; background: #f4f5f1; border: 1px solid #e5e8e1; padding: 12px 14px; margin-top: 17px; border-radius: 15px; }
 .money-input > span, .money-result > span { display: flex; align-items: center; gap: 6px; color: #667a77; }
 .money-input i, .money-result i { width: 21px; height: 21px; background: var(--green); color: white; border-radius: 50%; display: grid; place-items: center; font: normal 700 11px 'DM Sans'; }
@@ -283,6 +284,50 @@ main { min-height: 100vh; }
 .tool-loading { min-height: 150px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; color: #81918e; font-size: 10px; }
 .tool-loading button { border: 0; border-radius: 9px; background: var(--green); color: white; padding: 7px 11px; font-size: 9px; }
 .weather-card .tool-loading { color: #b7cfcb; }
+.budget-goal-badge { padding: 5px 7px; border-radius: 999px; color: #87551d; background: #fff1d4; font-size: 10px; font-weight: 800; white-space: nowrap; }
+.budget-target { margin-top: 16px; padding: 15px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 17px; color: white; background: linear-gradient(135deg, #9c611f, #bd7a2f); }
+.budget-target > div { display: flex; flex-direction: column; }
+.budget-target small { color: #f8e4c5; font-size: 10px; }
+.budget-target strong { margin-top: 3px; font: 800 22px/1.2 'DM Sans'; }
+.budget-target em { margin-top: 2px; color: #ffe8bd; font-size: 11px; font-style: normal; font-weight: 700; }
+.budget-target > span { max-width: 105px; padding: 7px 8px; border-radius: 10px; background: rgba(255,255,255,.13); font-size: 11px; font-weight: 700; line-height: 1.4; text-align: right; }
+.budget-progress { height: 9px; margin-top: 13px; overflow: hidden; border-radius: 999px; background: #ece8df; }
+.budget-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d29a50, #168174); transition: width .25s ease; }
+.budget-progress-copy { margin-top: 5px; display: flex; justify-content: space-between; color: #647570; font-size: 10px; }
+.budget-progress-copy strong { color: #16776c; }
+.exchange-saved-input { margin-top: 14px; padding: 12px; display: grid; grid-template-columns: 1fr auto; gap: 7px 10px; align-items: center; border: 1px solid #e2e5dd; border-radius: 14px; background: #f5f5f0; }
+.exchange-saved-input > span { display: flex; flex-direction: column; }
+.exchange-saved-input > span strong { font-size: 12px; }
+.exchange-saved-input > span small { margin-top: 2px; color: #687974; font-size: 9px; }
+.exchange-saved-input > div { display: flex; align-items: center; gap: 4px; }
+.exchange-saved-input input { width: 107px; padding: 7px; border: 1px solid #cbd7d2; border-radius: 9px; color: var(--green); background: white; font: 700 14px 'DM Sans'; text-align: right; }
+.exchange-saved-input b { color: #566b67; font-size: 11px; }
+.exchange-saved-input > em { grid-column: 1 / -1; color: #168174; font-size: 10px; font-style: normal; font-weight: 700; text-align: right; }
+.exchange-quick-buttons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 7px; }
+.exchange-quick-buttons button { min-width: 0; padding: 7px 2px; border: 1px solid #e2e5dd; border-radius: 9px; color: #657671; background: white; font-size: 9px; font-weight: 700; cursor: pointer; }
+.exchange-quick-buttons button.active { color: white; border-color: var(--green); background: var(--green); }
+.budget-remaining { margin-top: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; align-items: center; border-radius: 14px; background: #e8f3f0; }
+.budget-remaining span { color: #4e6661; font-size: 10px; }
+.budget-remaining strong { color: var(--green); font: 800 16px 'DM Sans'; }
+.budget-remaining small { grid-column: 1 / -1; margin-top: 3px; color: #168174; font-size: 10px; text-align: right; }
+.budget-breakdown { margin-top: 18px; }
+.budget-breakdown h3 { margin: 0 0 4px; font-size: 14px; }
+.budget-breakdown > div { padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); }
+.budget-breakdown > div > span { min-width: 0; display: flex; flex-direction: column; }
+.budget-breakdown > div > span strong { font-size: 12px; }
+.budget-breakdown > div > span small { margin-top: 3px; color: #687974; font-size: 10px; line-height: 1.4; }
+.budget-breakdown p { flex: 0 0 auto; margin: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.budget-breakdown p b { color: #304743; font-size: 11px; }
+.budget-breakdown p em { margin-top: 3px; color: #168174; font-size: 10px; font-style: normal; font-weight: 700; }
+.budget-advice, .cash-plan { margin-top: 12px; padding: 12px; display: flex; align-items: flex-start; gap: 9px; border-radius: 14px; }
+.budget-advice { color: #865117; border: 1px solid #efdbb9; background: #fff6e6; }
+.cash-plan { color: #176e67; border: 1px solid #d4e8e3; background: #edf6f3; }
+.budget-advice svg, .cash-plan svg { flex: 0 0 auto; margin-top: 2px; }
+.budget-advice p, .cash-plan p { margin: 0; display: flex; flex-direction: column; gap: 3px; }
+.budget-advice strong, .cash-plan strong { font-size: 12px; }
+.budget-advice span, .cash-plan span { color: #66716c; font-size: 11px; line-height: 1.55; }
+.prepaid-note { margin: 11px 0 0; color: #6c7773; font-size: 10px; line-height: 1.55; text-align: center; }
+.prepaid-note strong { color: #a05d22; }
 .checked-date { color: #516763; background: #f1f3ef; border-radius: 999px; padding: 5px 7px; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .atm-highlight { display: flex; gap: 11px; margin-top: 16px; padding: 14px; border-radius: 17px; background: linear-gradient(135deg, #edf0ff, #f7f6ff); border: 1px solid #dfe2f7; }
 .bank-mark { width: 41px; height: 41px; flex: 0 0 auto; border-radius: 13px; display: grid; place-items: center; background: #4b52a4; color: white; }

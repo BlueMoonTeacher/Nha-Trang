@@ -3,7 +3,7 @@ import {
   ArrowDownUp, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight,
   Banknote, CircleAlert, Clock3, Cloud, CloudRain, CreditCard, ExternalLink, Home, Info,
   Landmark, Luggage, Mail, MapPin, MessageCircle, Navigation, Plane, ReceiptText,
-  RefreshCw, ShieldCheck, Sparkles, TicketCheck, Users, Umbrella, WalletCards, Wind,
+  PiggyBank, RefreshCw, ShieldCheck, Sparkles, TicketCheck, Users, Umbrella, WalletCards, Wind,
 } from 'lucide-react'
 import { checklistGroups, confirmedChecklistState, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
 
@@ -308,20 +308,37 @@ function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, ref
   const [manualRate, setManualRate] = useState(() => localStorage.getItem('nha-trang-custom-rate') || '')
   const [direction, setDirection] = useState<'vnd' | 'krw'>(() => new URLSearchParams(window.location.search).get('currency') === 'krw' ? 'krw' : 'vnd')
   const [krwAmount, setKrwAmount] = useState(10000)
+  const [exchangedAmount, setExchangedAmount] = useState(() => Number(localStorage.getItem('nha-trang-exchanged-vnd') || 0))
+  const targetBudget = 30000000
   const marketRatePerTenThousand = rate ? rate.rate * 10000 : null
   const appliedRatePerTenThousand = manualRate ? Number(manualRate) : marketRatePerTenThousand
   const convertedKrw = appliedRatePerTenThousand ? amount / 10000 * appliedRatePerTenThousand : 0
   const convertedVnd = appliedRatePerTenThousand ? krwAmount / appliedRatePerTenThousand * 10000 : 0
   const vndPerKrw = appliedRatePerTenThousand ? 10000 / appliedRatePerTenThousand : 0
   const isCustomRate = manualRate !== ''
+  const remainingBudget = Math.max(targetBudget - exchangedAmount, 0)
+  const budgetProgress = Math.min(exchangedAmount / targetBudget * 100, 100)
+  const budgetToKrw = (vnd: number) => appliedRatePerTenThousand ? vnd / 10000 * appliedRatePerTenThousand : 0
+  const budgetRows = [
+    { label: '현장 고정비', note: '머드스파 · 코이팜 · 궁스파 차량', min: 6520000 },
+    { label: 'TOM79 해산물', note: '랍스터 포함 5명 예상', min: 5500000 },
+    { label: '궁스파 마사지', note: '정확한 잔금 확인 전 여유분', min: 3000000 },
+    { label: '식사 · 카페', note: '피자포피스 · 배달 · 만 · 퍼틴 등', min: 6000000, max: 8000000 },
+    { label: 'Grab · 입장료 · 팁', note: '현금 사용 가능성 높은 항목', min: 4000000, max: 5000000 },
+    { label: '쇼핑 · 비상금', note: '담시장 · 롯데마트 · 예비비', min: 3000000, max: 5000000 },
+  ]
 
   useEffect(() => {
     if (manualRate) localStorage.setItem('nha-trang-custom-rate', manualRate)
     else localStorage.removeItem('nha-trang-custom-rate')
   }, [manualRate])
 
+  useEffect(() => {
+    localStorage.setItem('nha-trang-exchanged-vnd', String(exchangedAmount))
+  }, [exchangedAmount])
+
   return <div className="view page-view tools-view">
-    <header className="page-header dark-header"><p className="eyebrow">LOCAL COMPANION</p><h1>현지 도구</h1><p>날씨부터 환율까지, 여행 중 바로 확인해요.</p></header>
+    <header className="page-header dark-header"><p className="eyebrow">LOCAL COMPANION</p><h1>현지 도구</h1><p>날씨·환율·여행 경비까지 한곳에서 확인해요.</p></header>
     <div className="tools-content">
       <section className="weather-card">
         <div className="tool-heading"><div><span className="tool-icon"><Cloud size={21} /></span><div><small>실시간 날씨</small><h2>나트랑</h2></div></div><button aria-label="날씨 새로고침" onClick={() => void refreshWeather()}><RefreshCw size={18} /></button></div>
@@ -339,6 +356,29 @@ function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, ref
           {direction === 'vnd' ? <div className="money-result"><span><i>₩</i><small>한국 원 KRW</small></span><strong>{formatNumber(convertedKrw)}원</strong></div> : <div className="money-result"><span><i>₫</i><small>베트남 동 VND</small></span><div className="money-result-value"><strong>{formatNumber(convertedVnd)}동</strong><em>{formatVndReading(convertedVnd)}</em></div></div>}
           <div className="quick-amounts">{direction === 'vnd' ? [100000, 500000, 1000000, 2000000].map((value) => <button key={value} className={amount === value ? 'active' : ''} onClick={() => setAmount(value)}><strong>{formatNumber(value)}동</strong><small>{formatVndReading(value)}</small></button>) : [10000, 50000, 100000, 500000].map((value) => <button key={value} className={krwAmount === value ? 'active' : ''} onClick={() => setKrwAmount(value)}><strong>{formatNumber(value)}원</strong><small>{formatKrwReading(value)}</small></button>)}</div>
           <p className="source-note">API 환율: 1만 동 = {formatNumber(marketRatePerTenThousand ?? 0)}원 · 실제 환전·카드 결제 환율과 다를 수 있어요</p></> : <div className="tool-loading">{rateError ? <><CircleAlert size={22} /><span>환율을 불러오지 못했어요.</span><button onClick={() => void refreshRate()}>다시 시도</button></> : <><RefreshCw size={22} className="spin" /><span>환율 확인 중…</span></>}</div>}
+      </section>
+
+      <section className="budget-planner-card">
+        <div className="tool-heading"><div><span className="tool-icon budget-bg"><PiggyBank size={21} /></span><div><small>가족 5명 여행 예산</small><h2>트래블월렛 환전 계획</h2></div></div><span className="budget-goal-badge">목표 3천만 동</span></div>
+
+        <div className="budget-target">
+          <div><small>추천 충전 목표</small><strong>30,000,000동</strong><em>3,000만 동</em></div>
+          <span>{appliedRatePerTenThousand ? `한화 약 ${formatNumber(budgetToKrw(targetBudget))}원` : '환율 확인 중'}</span>
+        </div>
+
+        <div className="budget-progress"><span style={{ width: `${budgetProgress}%` }} /></div>
+        <div className="budget-progress-copy"><span>현재 {formatNumber(exchangedAmount)}동 충전</span><strong>{Math.round(budgetProgress)}%</strong></div>
+
+        <label className="exchange-saved-input"><span><strong>지금까지 환전한 금액</strong><small>입력한 금액은 이 휴대폰에 저장돼요.</small></span><div><input inputMode="numeric" value={exchangedAmount ? formatNumber(exchangedAmount) : ''} placeholder="0" onChange={(event) => setExchangedAmount(Number(event.target.value.replace(/\D/g, '')))} aria-label="지금까지 환전한 베트남 동" /><b>동</b></div><em>{appliedRatePerTenThousand ? `한화 약 ${formatNumber(budgetToKrw(exchangedAmount))}원` : '환율 확인 중'}</em></label>
+        <div className="exchange-quick-buttons">{[5000000, 10000000, 20000000, 25000000, 30000000].map((value) => <button key={value} className={exchangedAmount === value ? 'active' : ''} onClick={() => setExchangedAmount(value)}>{formatVndReading(value)}</button>)}</div>
+
+        <div className="budget-remaining"><span>목표까지 남은 금액</span><strong>{formatNumber(remainingBudget)}동</strong><small>{appliedRatePerTenThousand ? `한화 약 ${formatNumber(budgetToKrw(remainingBudget))}원` : '환율 확인 중'}</small></div>
+
+        <div className="budget-breakdown"><h3>예상 사용처 · 한화 비교</h3>{budgetRows.map((item) => <div key={item.label}><span><strong>{item.label}</strong><small>{item.note}</small></span><p><b>{formatVndReading(item.min)}{item.max ? `~${formatVndReading(item.max)}` : ''}</b><em>{appliedRatePerTenThousand ? `약 ${formatNumber(budgetToKrw(item.min))}${item.max ? `~${formatNumber(budgetToKrw(item.max))}` : ''}원` : '환율 확인 중'}</em></p></div>)}</div>
+
+        <div className="budget-advice"><Info size={18} /><p><strong>조금씩 나눠 충전하면 돼요.</strong><span>여행 전 환율을 보며 2,500만 동까지 나눠 충전하고, 필요하면 500만 동을 추가해 총 3,000만 동을 맞춰요. 전액을 현금으로 들고 가는 뜻은 아니에요.</span></p></div>
+        <div className="cash-plan"><Banknote size={19} /><p><strong>현지 첫 현금은 700만~800만 동</strong><span>{appliedRatePerTenThousand ? `한화 약 ${formatNumber(budgetToKrw(7000000))}~${formatNumber(budgetToKrw(8000000))}원` : '환율 확인 중'} · VPBank ATM에서 수수료를 확인하고 인출해요.</span></p></div>
+        <p className="prepaid-note">머드스파 300만 동과 코이팜 305만 동이 이미 결제됐다면 목표에서 <strong>605만 동</strong>을 빼도 돼요.</p>
       </section>
 
       <section className="payment-guide-card">
