@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownUp, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight,
-  CircleAlert, Clock3, Cloud, CloudRain, ExternalLink, Home, Info, Luggage, Mail,
-  MapPin, MessageCircle, Navigation, Plane, RefreshCw, Sparkles, TicketCheck, Users,
-  Umbrella, WalletCards, Wind,
+  Banknote, CircleAlert, Clock3, Cloud, CloudRain, CreditCard, ExternalLink, Home, Info,
+  Landmark, Luggage, Mail, MapPin, MessageCircle, Navigation, Plane, ReceiptText,
+  RefreshCw, ShieldCheck, Sparkles, TicketCheck, Users, Umbrella, WalletCards, Wind,
 } from 'lucide-react'
 import { checklistGroups, confirmedChecklistState, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
 
@@ -341,8 +341,34 @@ function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, ref
           <p className="source-note">API 환율: 1만 동 = {formatNumber(marketRatePerTenThousand ?? 0)}원 · 실제 환전·카드 결제 환율과 다를 수 있어요</p></> : <div className="tool-loading">{rateError ? <><CircleAlert size={22} /><span>환율을 불러오지 못했어요.</span><button onClick={() => void refreshRate()}>다시 시도</button></> : <><RefreshCw size={22} className="spin" /><span>환율 확인 중…</span></>}</div>}
       </section>
 
+      <section className="payment-guide-card">
+        <div className="tool-heading"><div><span className="tool-icon wallet-bg"><WalletCards size={20} /></span><div><small>우리 가족 결제 수단</small><h2>트래블월렛 카드 1장</h2></div></div><span className="checked-date">8월 1일 확인</span></div>
+        <div className="atm-highlight">
+          <span className="bank-mark"><Landmark size={21} /></span>
+          <div><span className="status-pill">ATM 1순위</span><h3>VPBank를 먼저 찾아요</h3><p>트래블월렛 해외카드의 현지 ATM 이용료가 무료였다는 사례가 많아요.</p></div>
+        </div>
+        <div className="fee-warning"><CircleAlert size={18} /><p><strong>무료가 공식 보장된 것은 아니에요.</strong><span>은행 정책은 바뀔 수 있으니 출금 직전 화면의 수수료가 <b>0 VND</b>인지 확인하고, 금액이 나오면 취소해요.</span></p></div>
+        <a className="atm-map-link" href="https://www.google.com/maps/search/?api=1&query=VPBank+ATM+Nha+Trang" target="_blank" rel="noreferrer"><MapPin size={17} /><span>나트랑 VPBank ATM 찾기</span><ChevronRight size={17} /></a>
+
+        <div className="payment-steps">
+          <h3>ATM에서 이렇게 출금해요</h3>
+          <div><span>1</span><p><strong>출국 전 앱 점검</strong><small>카드 활성화·VND 잔액·ATM 이용 한도를 트래블월렛 앱에서 확인해요.</small></p></div>
+          <div><span>2</span><p><strong>출금 통화는 VND</strong><small>KRW 환전 제안은 거절하고 베트남 현지 통화로 진행해요.</small></p></div>
+          <div><span>3</span><p><strong>수수료 화면 확인</strong><small>0 VND일 때만 승인하고, 현금과 카드를 모두 받은 뒤 자리를 떠나요.</small></p></div>
+        </div>
+
+        <div className="card-safety-grid">
+          <div><CreditCard size={18} /><strong>결제는 VND</strong><small>원화 결제·KRW·Conversion은 선택하지 않기</small></div>
+          <div><Banknote size={18} /><strong>비상 현금 분리</strong><small>카드 한 장만 가져가므로 소액 현금은 따로 보관</small></div>
+          <div><ReceiptText size={18} /><strong>금액 재확인</strong><small>0의 개수와 영수증 통화를 결제 전에 확인</small></div>
+          <div><ShieldCheck size={18} /><strong>분실 즉시 잠금</strong><small>카드는 눈앞에서 결제하고 분실 시 앱에서 정지</small></div>
+        </div>
+        <p className="payment-source">VPBank 해외 발행 카드 수수료는 ATM 화면이 최종 기준입니다. <a href="https://www.visa.com/en-us/personal/travel/dynamic-currency-conversion" target="_blank" rel="noreferrer">Visa 원화결제 안내</a></p>
+      </section>
+
       <section className="tips-card"><div className="tool-heading"><div><span className="tool-icon yellow-bg"><Sparkles size={20} /></span><div><small>알아두면 좋아요</small><h2>현지 메모</h2></div></div></div>
-        <div className="tip-list"><div><span>🚕</span><p><strong>이동은 Grab</strong><small>탑승 전 차량 번호를 꼭 확인해요.</small></p></div><div><span>💵</span><p><strong>0 하나 빼고 ÷ 2</strong><small>10만 동은 약 5천 원으로 빠르게 계산해요.</small></p></div><div><span>🛕</span><p><strong>사원 복장 주의</strong><small>어깨와 무릎을 가릴 얇은 옷을 챙겨요.</small></p></div></div>
+        <div className="tip-list"><div><span>🚕</span><p><strong>이동은 Grab</strong><small>탑승 전 차량 번호를 꼭 확인해요.</small></p></div><div><span>💵</span><p><strong>작은 가게와 시장은 현금</strong><small>호텔·쇼핑몰·큰 식당은 카드가 편하지만 노점과 시장은 현금을 준비해요.</small></p></div><div><span>🤝</span><p><strong>시장은 부드럽게 흥정</strong><small>먼저 여러 가게 가격을 살펴보고 웃으며 적당히 제안해요.</small></p></div><div><span>🧾</span><p><strong>팁은 의무가 아니에요</strong><small>식당·카페는 보통 필요 없고, 만족한 스파나 개인 가이드에게는 자율적으로 줘요.</small></p></div><div><span>🛕</span><p><strong>사원 복장 주의</strong><small>어깨와 무릎을 가릴 얇은 옷을 챙겨요.</small></p></div></div>
+        <p className="culture-source"><a href="https://vietnam.travel/node/1262" target="_blank" rel="noreferrer">베트남 관광청 결제·팁 문화 안내 보기 <ExternalLink size={13} /></a></p>
       </section>
       <a className="emergency-link" href="tel:+82232100404"><span><strong>영사안전콜센터 · 24시간</strong><small>사건·사고 긴급상담 +82-2-3210-0404</small></span><ExternalLink size={18} /></a>
     </div>
