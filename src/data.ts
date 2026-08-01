@@ -50,7 +50,8 @@ export const tripDays: TripDay[] = [
       { id: 'd20-swim', time: '16:00', title: '아미아나 수영', subtitle: '개인풀 또는 공용풀', duration: '1시간 30분', tips: ['래쉬가드 · 암튜브 · 방수 파우치', '공용풀이라면 머드스파 후 갈아입을 옷 챙기기'], action: '필수' },
       { id: 'd20-spa', time: '17:30', title: '노을 보며 머드스파', subtitle: '성인 5명 · 총 3,000,000동', duration: '60분', description: '아미아나 스파 오픈뷰 머드배스 예약이 확정됐습니다. 수영 후 바로 이동하고 종료 후 샤워와 정리 시간을 가져요.', tips: ['변경·취소는 48시간 전까지', '오픈뷰는 부분 바다 전망', '타월·머드복·차·물·과자·스팀·사우나 포함'], action: '예약완료', reservationId: 'amiana-mud', mapQuery: 'Amiana Resort Mud Bath' },
       { id: 'd20-dinner', time: '20:20', title: '저녁 · TOM79', subtitle: '19:45 아미아나 픽업 · 성인 5명', duration: '약 1시간', transport: '무료 왕복 차량', description: '랍스터를 포함한 해산물 식사와 아미아나 리조트 왕복 차량 예약이 확정됐습니다.', tips: ['19:45까지 아미아나 로비에서 대기', '식사 후 아미아나까지 무료 드롭', '픽업 차량은 16인승으로 운영'], action: '예약완료', reservationId: 'tom79', mapQuery: 'TOM79 Nha Trang' },
-      { id: 'd20-night', time: '21:30', title: '아미아나 복귀 & 야간 수영', subtitle: 'TOM79 무료 드롭 후 리조트에서 휴식', transport: 'TOM79 차량', tips: ['콩카페 방문 시 무료 드롭 동선과 겹치므로 당일 차량 기사와 먼저 확인'], mapQuery: 'Amiana Resort Nha Trang' },
+      { id: 'd20-cong', time: '21:25', title: '콩카페 음료 테이크아웃', subtitle: '코코넛 스무디 등 포장 · TOM79에서 도보 이동', duration: '약 20분', transport: '도보', description: '카페에 오래 머물지 않고 가족이 마실 음료를 포장해 바로 이동해요.', tips: ['주문과 포장만 빠르게 진행', '무료 드롭 차량 기사에게 콩카페 경유 동선을 식사 전에 확인'], mapQuery: 'Cong Caphe Nha Trang' },
+      { id: 'd20-night', time: '22:00', title: '아미아나 복귀 & 야간 수영', subtitle: '콩카페 테이크아웃 후 리조트에서 휴식', transport: 'TOM79 무료 차량', tips: ['차량 탑승 위치와 시간을 식사 전에 기사와 확인'], mapQuery: 'Amiana Resort Nha Trang' },
     ],
   },
   {
@@ -132,7 +133,7 @@ export const reservations: Reservation[] = [
   {
     id: 'tom79', title: 'TOM79 저녁 & 왕복 픽업', category: '식사 · 차량', date: '2026-08-20', dateLabel: '8월 20일', time: '19:45 픽업 · 20:20 식사',
     channel: '카카오톡', status: '예약완료', party: '성인 5명', location: '아미아나 리조트 ↔ TOM79', transport: '16인승 무료 왕복 차량', scheduleDay: 1,
-    notes: ['19:45 아미아나 리조트 나트랑 픽업', '20:20 식사 예약', '식사 후 아미아나 리조트까지 무료 드롭', '랍스터 포함 해산물 식사 예정'],
+    notes: ['19:45 아미아나 리조트 나트랑 픽업', '20:20 식사 예약', '식사 후 콩카페에서 음료만 테이크아웃 예정', '콩카페 경유와 무료 드롭 탑승 위치는 기사에게 사전 확인', '랍스터 포함 해산물 식사 예정'],
   },
   {
     id: 'pizza4ps', title: '피자포피스 나트랑', category: '식사', date: '2026-08-21', dateLabel: '8월 21일', time: '12:00',
