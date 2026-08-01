@@ -1,10 +1,24 @@
 {
   "name": "우리 가족의 첫 해외여행 탐방기",
   "short_name": "나트랑 여행",
-  "description": "가족 여행 일정, 준비물, 날씨와 환율",
+  "description": "가족 여행 일정, 예약, 준비물, 현지 시세와 환율",
+  "id": "./",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f5f1e9",
   "theme_color": "#0c403d",
-  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "전체 일정", "short_name": "일정", "url": "./?tab=schedule" },
+    { "name": "현지 시세", "short_name": "시세", "url": "./?tab=prices" },
+    { "name": "환율 계산기", "short_name": "환율", "url": "./?tab=tools" }
+  ]
 }

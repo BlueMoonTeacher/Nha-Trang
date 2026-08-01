@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownUp, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight,
-  Banknote, CircleAlert, Clock3, Cloud, CloudRain, CreditCard, ExternalLink, Home, Info,
+  Banknote, CircleAlert, Clock3, Cloud, CloudRain, CreditCard, Download, ExternalLink, Home, Info,
   Landmark, Luggage, Mail, MapPin, MessageCircle, Navigation, Plane, ReceiptText,
-  PiggyBank, RefreshCw, ShieldCheck, Sparkles, TicketCheck, Users, Umbrella, WalletCards, Wind,
+  PiggyBank, RefreshCw, ShieldCheck, ShoppingBasket, Sparkles, Tags, TicketCheck, Users, Umbrella, WalletCards, Wind,
 } from 'lucide-react'
 import { checklistGroups, confirmedChecklistState, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
 
-type Tab = 'home' | 'schedule' | 'bookings' | 'checklist' | 'tools'
+type Tab = 'home' | 'schedule' | 'bookings' | 'checklist' | 'prices' | 'tools'
 const PRIVATE_BUDGET_ROUTE_KEY = 'sJgohu0DXbjJ_lLK'
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
 
 type WeatherData = {
   current: { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number }
@@ -22,6 +27,7 @@ const tabItems: { id: Tab; label: string; icon: typeof Home }[] = [
   { id: 'schedule', label: '일정', icon: CalendarDays },
   { id: 'bookings', label: '예약', icon: TicketCheck },
   { id: 'checklist', label: '준비물', icon: CheckCircle2 },
+  { id: 'prices', label: '시세', icon: Tags },
   { id: 'tools', label: '현지도구', icon: WalletCards },
 ]
 
@@ -85,6 +91,9 @@ function App() {
   const [rate, setRate] = useState<RateData | null>(null)
   const [rateError, setRateError] = useState(false)
   const [vndAmount, setVndAmount] = useState(100000)
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+  const [isInstalled, setIsInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
+  const [showInstallHelp, setShowInstallHelp] = useState(false)
 
   const checklistTotal = checklistGroups.reduce((sum, group) => sum + group.items.length, 0)
   const checklistDone = Object.values(checked).filter(Boolean).length
@@ -116,6 +125,20 @@ function App() {
 
   useEffect(() => { void loadWeather(); void loadRate() }, [])
 
+  useEffect(() => {
+    const capturePrompt = (event: Event) => {
+      event.preventDefault()
+      setInstallPrompt(event as BeforeInstallPromptEvent)
+    }
+    const installed = () => { setIsInstalled(true); setInstallPrompt(null) }
+    window.addEventListener('beforeinstallprompt', capturePrompt)
+    window.addEventListener('appinstalled', installed)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', capturePrompt)
+      window.removeEventListener('appinstalled', installed)
+    }
+  }, [])
+
   const countdown = useMemo(() => {
     const today = new Date(); today.setHours(0, 0, 0, 0)
     const start = new Date('2026-08-19T00:00:00')
@@ -135,14 +158,21 @@ function App() {
   }
 
   const openMap = (query: string) => window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, '_blank', 'noopener,noreferrer')
+  const installApp = async () => {
+    if (!installPrompt) { setShowInstallHelp((current) => !current); return }
+    await installPrompt.prompt()
+    const choice = await installPrompt.userChoice
+    if (choice.outcome === 'accepted') setInstallPrompt(null)
+  }
 
   return (
     <div className="app-shell">
       <main>
-        {activeTab === 'home' && <HomeView countdown={countdown} weather={weather} checklistDone={checklistDone} checklistTotal={checklistTotal} reservationDone={reservationDone} reservationTotal={reservationItems.length} nextTodo={nextTodo?.label} checked={checked} toggleCheck={(id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))} goTab={goTab} setSelectedDay={setSelectedDay} />}
+        {activeTab === 'home' && <HomeView countdown={countdown} weather={weather} checklistDone={checklistDone} checklistTotal={checklistTotal} reservationDone={reservationDone} reservationTotal={reservationItems.length} nextTodo={nextTodo?.label} checked={checked} toggleCheck={(id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))} goTab={goTab} setSelectedDay={setSelectedDay} isInstalled={isInstalled} showInstallHelp={showInstallHelp} installApp={installApp} />}
         {activeTab === 'schedule' && <ScheduleView selectedDay={selectedDay} setSelectedDay={setSelectedDay} setSelectedItem={setSelectedItem} setSelectedReservation={setSelectedReservation} openMap={openMap} />}
         {activeTab === 'bookings' && <BookingsView setSelectedReservation={setSelectedReservation} showSchedule={(day) => { setSelectedDay(day); goTab('schedule') }} />}
         {activeTab === 'checklist' && <ChecklistView checked={checked} setChecked={setChecked} total={checklistTotal} done={checklistDone} />}
+        {activeTab === 'prices' && <PriceGuideView rate={rate} />}
         {activeTab === 'tools' && <ToolsView weather={weather} weatherError={weatherError} refreshWeather={loadWeather} rate={rate} rateError={rateError} refreshRate={loadRate} amount={vndAmount} setAmount={setVndAmount} showPrivateBudget={showPrivateBudget} />}
       </main>
 
@@ -164,9 +194,10 @@ function App() {
 type HomeProps = {
   countdown: number; weather: WeatherData | null; checklistDone: number; checklistTotal: number; reservationDone: number; reservationTotal: number; nextTodo?: string
   checked: Record<string, boolean>; toggleCheck: (id: string) => void; goTab: (tab: Tab) => void; setSelectedDay: (day: number) => void
+  isInstalled: boolean; showInstallHelp: boolean; installApp: () => Promise<void>
 }
 
-function HomeView({ countdown, weather, checklistDone, checklistTotal, reservationDone, reservationTotal, nextTodo, checked, toggleCheck, goTab, setSelectedDay }: HomeProps) {
+function HomeView({ countdown, weather, checklistDone, checklistTotal, reservationDone, reservationTotal, nextTodo, checked, toggleCheck, goTab, setSelectedDay, isInstalled, showInstallHelp, installApp }: HomeProps) {
   const todayWeather = weather?.current
   const tripStarted = countdown <= 0
   const quickItems = checklistGroups.slice(1).flatMap((group) => group.items).filter((item) => !checked[item.id]).slice(0, 3)
@@ -222,6 +253,13 @@ function HomeView({ countdown, weather, checklistDone, checklistTotal, reservati
           {quickItems.map((item) => <button key={item.id} onClick={() => toggleCheck(item.id)} className={checked[item.id] ? 'done' : ''}><span className="checkbox">{checked[item.id] && <Check size={15} />}</span><span>{item.label}</span></button>)}
         </div>
       </section>
+
+      {!isInstalled && <section className="install-card">
+        <span className="install-icon"><Download size={21} /></span>
+        <div><small>휴대폰에서 더 편하게</small><strong>여행 앱으로 설치하기</strong><p>홈 화면에서 바로 열고, 한 번 본 일정은 인터넷이 불안정해도 확인할 수 있어요.</p></div>
+        <button onClick={() => void installApp()}>설치</button>
+        {showInstallHelp && <p className="install-help"><b>아이폰:</b> Safari 공유 버튼 → ‘홈 화면에 추가’<br /><b>안드로이드:</b> Chrome 메뉴 → ‘앱 설치’ 또는 ‘홈 화면에 추가’</p>}
+      </section>}
 
       <p className="footer-note">우리 가족의 즐거운 나트랑 여행을 위해 🌴</p>
     </div>
@@ -309,6 +347,67 @@ function ChecklistView({ checked, setChecked, total, done }: { checked: Record<s
       })}
     </div>
     {done > 0 && <button className="reset-button" onClick={() => setChecked({ ...confirmedChecklistState })}>개인 준비물 체크 초기화</button>}
+  </div>
+}
+
+type PriceCategory = '전체' | '먹거리' | '기념품' | '의류' | '식품'
+type MarketPrice = { name: string; note: string; category: Exclude<PriceCategory, '전체'>; min: number; max: number }
+
+const marketPrices: MarketPrice[] = [
+  { name: '길거리 간식·꼬치', note: '종류와 크기에 따라 달라요', category: '먹거리', min: 15000, max: 50000 },
+  { name: '자석·열쇠고리', note: '여러 개 사면 묶음 가격 제안', category: '기념품', min: 15000, max: 30000 },
+  { name: '에코백', note: '재질과 자수 상태 확인', category: '기념품', min: 40000, max: 90000 },
+  { name: '모자·슬리퍼', note: '마감과 착용감 먼저 확인', category: '의류', min: 50000, max: 100000 },
+  { name: '나트랑 티셔츠', note: '원단과 인쇄 품질에 따라 차이', category: '의류', min: 80000, max: 150000 },
+  { name: '스카프·작은 액세서리', note: '소재에 따라 가격 차이가 커요', category: '기념품', min: 50000, max: 150000 },
+  { name: '로컬 커피 500g', note: '원두·분쇄 여부와 제조일 확인', category: '식품', min: 70000, max: 120000 },
+  { name: '캐슈넛 500g', note: '실제 중량과 밀봉 상태 확인', category: '식품', min: 80000, max: 150000 },
+]
+
+function PriceGuideView({ rate }: { rate: RateData | null }) {
+  const [category, setCategory] = useState<PriceCategory>('전체')
+  const [selected, setSelected] = useState<MarketPrice>(marketPrices[1])
+  const [quotedPrice, setQuotedPrice] = useState(0)
+  const savedRate = Number(localStorage.getItem('nha-trang-custom-rate') || 0)
+  const ratePerTenThousand = savedRate || (rate ? rate.rate * 10000 : 548)
+  const toKrw = (vnd: number) => Math.round(vnd / 10000 * ratePerTenThousand)
+  const filtered = category === '전체' ? marketPrices : marketPrices.filter((item) => item.category === category)
+  const verdict = !quotedPrice ? null : quotedPrice <= selected.max
+    ? { tone: 'good', title: '적정 범위예요', text: '품질을 확인하고 마음에 들면 구매해도 괜찮아요.' }
+    : quotedPrice <= selected.max * 1.3
+      ? { tone: 'warn', title: '조금 비싼 편이에요', text: `${formatNumber(selected.max)}동 안쪽으로 웃으며 흥정해 보세요.` }
+      : { tone: 'high', title: '많이 비싼 편이에요', text: '바로 사지 말고 다른 가게 가격도 비교해 보세요.' }
+
+  return <div className="view page-view prices-view">
+    <header className="page-header price-header"><p className="eyebrow">SMART SHOPPING</p><h1>바가지 방지 시세표</h1><p>상인이 부른 가격을 넣고 적정한지 바로 확인해요.</p></header>
+    <div className="price-content">
+      <section className="price-rate-strip"><span><Banknote size={18} /></span><div><small>한화 환산 기준</small><strong>1만 동 = {formatNumber(ratePerTenThousand)}원</strong></div><em>{savedRate ? '내가 설정한 환율' : rate ? `${rate.date} 시장 환율` : '기본 참고 환율'}</em></section>
+
+      <section className="quote-checker">
+        <div className="price-section-title"><span><ShoppingBasket size={20} /></span><div><small>상인이 얼마를 불렀나요?</small><h2>가격 바로 확인</h2></div></div>
+        <label className="quote-item-select"><span>비교 물품</span><select value={selected.name} onChange={(event) => { const item = marketPrices.find((price) => price.name === event.target.value); if (item) setSelected(item) }}>{marketPrices.map((item) => <option key={item.name}>{item.name}</option>)}</select></label>
+        <label className="quote-input"><span>부른 가격</span><div><input inputMode="numeric" value={quotedPrice ? formatNumber(quotedPrice) : ''} placeholder="예: 100,000" onChange={(event) => setQuotedPrice(Number(event.target.value.replace(/\D/g, '')))} /><b>동</b></div><small>{quotedPrice ? `${formatVndReading(quotedPrice)} · 한화 약 ${formatNumber(toKrw(quotedPrice))}원` : '숫자만 입력하면 돼요'}</small></label>
+        {verdict && <div className={`quote-verdict ${verdict.tone}`}><span>{verdict.tone === 'good' ? <Check size={19} /> : <CircleAlert size={19} />}</span><p><strong>{verdict.title}</strong><small>{verdict.text}</small></p></div>}
+      </section>
+
+      <section className="market-list-section">
+        <div className="price-section-heading"><div><small>담시장·야시장 참고</small><h2>물품별 예상 가격</h2></div><span>흥정 후 기준</span></div>
+        <div className="price-filters">{(['전체', '먹거리', '기념품', '의류', '식품'] as PriceCategory[]).map((item) => <button key={item} className={category === item ? 'active' : ''} onClick={() => setCategory(item)}>{item}</button>)}</div>
+        <div className="market-price-list">{filtered.map((item) => <button key={item.name} onClick={() => { setSelected(item); setQuotedPrice(0); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
+          <div><span>{item.category}</span><strong>{item.name}</strong><small>{item.note}</small></div>
+          <p><strong>{formatNumber(item.min)}~{formatNumber(item.max)}동</strong><em>{formatVndReading(item.min)}~{formatVndReading(item.max)}</em><small>약 {formatNumber(toKrw(item.min))}~{formatNumber(toKrw(item.max))}원</small></p>
+        </button>)}</div>
+      </section>
+
+      <section className="bargain-guide"><div className="price-section-title"><span><Tags size={20} /></span><div><small>부담 없이 웃으면서</small><h2>시장 흥정 요령</h2></div></div>
+        <div><b>1</b><p><strong>첫 가격에 바로 사지 않기</strong><small>관광객에게는 적정가보다 50~100% 높게 부르기도 해요.</small></p></div>
+        <div><b>2</b><p><strong>2~3곳 먼저 비교하기</strong><small>같은 물건도 가게마다 차이가 커요. 여러 개면 10~20% 할인을 제안해요.</small></p></div>
+        <div><b>3</b><p><strong>정찰제 매장은 흥정하지 않기</strong><small>롯데마트·편의점·가격표가 있는 기념품점은 표시 가격으로 계산해요.</small></p></div>
+        <div><b>4</b><p><strong>가격과 물건을 다시 확인하기</strong><small>합의한 총액, 0의 개수, 수량과 상태를 확인한 뒤 결제해요.</small></p></div>
+      </section>
+
+      <p className="market-source-note">2026년 8월 참고용 · 품질·수량·가게에 따라 달라질 수 있어요. <a href="https://vietnamspot.ru/en/blog/nha-trang-markets" target="_blank" rel="noreferrer">현지 시장 가격 출처 <ExternalLink size={12} /></a></p>
+    </div>
   </div>
 }
 
