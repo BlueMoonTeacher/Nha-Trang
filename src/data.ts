@@ -44,7 +44,7 @@ export const tripDays: TripDay[] = [
       { id: 'd20-temple', time: '09:00', title: '포나가르 사원', subtitle: '르모어 호텔에서 차로 약 15분', duration: '1시간 30분', transport: 'Grab', description: '비교적 선선한 오전에 둘러봐요.', tips: ['노출이 적은 얇은 긴 옷 또는 가디건 준비', '입구의 무료 가운 대여 가능'], action: '필수', mapQuery: 'Ponagar Temple Nha Trang' },
       { id: 'd20-lunch', time: '11:00', title: '점심 · 라냐', subtitle: '식사권 구매 완료 · 5명', duration: '1시간', transport: 'Grab', description: '마이리얼트립에서 라냐 식사권 구매가 확정됐습니다. 곱창쌀국수, 비빔쌀국수와 넴느엉을 맛봐요.', tips: ['이용 전 바우처 사용 방법 확인', '식당 도착 시 모바일 바우처 제시'], action: '예약완료', reservationId: 'lanha-ticket', mapQuery: 'La Nha Nha Trang restaurant' },
       { id: 'd20-coffee', time: '12:00', title: 'CCCP 커피 홍방점', subtitle: '라냐에서 도보 4분', duration: '1시간', transport: '도보', tips: ['반미판 반미 포장 · 도보 1분', '그릭수블라키 치킨랩 포장 · 도보 5분'], mapQuery: 'CCCP Coffee Hong Bang Nha Trang' },
-      { id: 'd20-luggage', time: '13:00', title: '호텔에서 짐 찾기', subtitle: '도보 4분 또는 Grab 1분', transport: '도보', serviceLabel: '짐 찾기' },
+      { id: 'd20-luggage', time: '13:00', title: '르모어 호텔에서 짐 찾기', subtitle: '도보 4분 또는 Grab 1분', transport: '도보', serviceLabel: '짐 찾기' },
       { id: 'd20-mart', time: '13:10', title: '롯데마트 장보기', subtitle: '나트랑점 또는 골드코스트점', duration: '약 1시간 20분', transport: 'Grab', description: '선물 아이쇼핑과 판랑 투어용 간식, 숙소에서 마실 음료를 준비해요.', mapQuery: 'Lotte Mart Nha Trang' },
       { id: 'd20-checkin', time: '15:00', title: '아미아나 리조트 체크인', subtitle: '1박 · 약 125만원', duration: '1시간', transport: 'Grab', description: '짐을 풀고 리조트를 한 바퀴 둘러봅니다.', mapQuery: 'Amiana Resort Nha Trang' },
       { id: 'd20-swim', time: '16:00', title: '아미아나 수영', subtitle: '개인풀 또는 공용풀', duration: '1시간 30분', tips: ['래쉬가드 · 암튜브 · 방수 파우치', '공용풀이라면 머드스파 후 갈아입을 옷 챙기기'], action: '필수' },
