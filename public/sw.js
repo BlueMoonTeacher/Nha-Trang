@@ -1,5 +1,6 @@
 const CACHE = 'nha-trang-v1'
-const CORE = ['/', '/manifest.webmanifest', '/icon.svg']
+const SCOPE = self.registration.scope
+const CORE = [SCOPE, new URL('manifest.webmanifest', SCOPE).href, new URL('icon.svg', SCOPE).href]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)))
@@ -17,5 +18,5 @@ self.addEventListener('fetch', (event) => {
     const copy = response.clone()
     caches.open(CACHE).then((cache) => cache.put(event.request, copy))
     return response
-  }).catch(() => caches.match(event.request).then((cached) => cached || caches.match('/'))))
+  }).catch(() => caches.match(event.request).then((cached) => cached || caches.match(SCOPE))))
 })

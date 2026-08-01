@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowDownUp, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight,
-  CircleAlert, Clock3, CloudRain, ExternalLink, Home, Info, Luggage,
-  MapPin, Navigation, RefreshCw, Sparkles, Sun, ThermometerSun, TicketCheck,
+  CircleAlert, Clock3, Cloud, CloudRain, ExternalLink, Home, Info, Luggage, Mail,
+  MapPin, MessageCircle, Navigation, Plane, RefreshCw, Sparkles, TicketCheck, Users,
   Umbrella, WalletCards, Wind,
 } from 'lucide-react'
-import { checklistGroups, totalScheduleItems, tripDays, type PlanItem } from './data'
+import { checklistGroups, confirmedChecklistState, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
 
-type Tab = 'home' | 'schedule' | 'checklist' | 'tools'
+type Tab = 'home' | 'schedule' | 'bookings' | 'checklist' | 'tools'
 
 type WeatherData = {
   current: { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number }
@@ -19,6 +19,7 @@ type RateData = { date: string; rate: number }
 const tabItems: { id: Tab; label: string; icon: typeof Home }[] = [
   { id: 'home', label: '홈', icon: Home },
   { id: 'schedule', label: '일정', icon: CalendarDays },
+  { id: 'bookings', label: '예약', icon: TicketCheck },
   { id: 'checklist', label: '준비물', icon: CheckCircle2 },
   { id: 'tools', label: '현지도구', icon: WalletCards },
 ]
@@ -32,14 +33,48 @@ const weatherLabel = (code: number) => {
   return '뇌우 가능'
 }
 
+function WeatherMiniIcon({ code }: { code?: number }) {
+  return code !== undefined && code >= 51 ? <CloudRain size={20} /> : <Cloud size={20} />
+}
+
+const transportTone = (transport: string) => {
+  if (/grab/i.test(transport)) return 'grab'
+  if (/예약|픽업|샌딩|코이팜|16인승|TOM79|궁스파/.test(transport)) return 'reserved'
+  if (/도보/.test(transport)) return 'walk'
+  if (/직항|TW0/.test(transport)) return 'flight'
+  return 'default'
+}
+
 const formatNumber = (value: number) => new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 }).format(value)
 
+const formatVndReading = (value: number) => {
+  if (!value) return '금액을 입력하세요'
+  if (value >= 10000) return `${new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format(value / 10000)}만 동`
+  return `${formatNumber(value)}동`
+}
+
+const formatKrwReading = (value: number) => {
+  if (!value) return '금액을 입력하세요'
+  if (value >= 10000) return `${new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format(value / 10000)}만원`
+  return `${formatNumber(value)}원`
+}
+
 function App() {
-  const [activeTab, setActiveTab] = useState<Tab>('home')
-  const [selectedDay, setSelectedDay] = useState(1)
+  const [activeTab, setActiveTab] = useState<Tab>(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab')
+    return tabItems.some((item) => item.id === requested) ? requested as Tab : 'home'
+  })
+  const [selectedDay, setSelectedDay] = useState(() => {
+    const requestedDay = Number(new URLSearchParams(window.location.search).get('day'))
+    return requestedDay >= 1 && requestedDay <= tripDays.length ? requestedDay - 1 : 0
+  })
   const [selectedItem, setSelectedItem] = useState<PlanItem | null>(null)
+  const [selectedReservation, setSelectedReservation] = useState<Reservation | null>(() => {
+    const bookingId = new URLSearchParams(window.location.search).get('booking')
+    return reservations.find((reservation) => reservation.id === bookingId) ?? null
+  })
   const [checked, setChecked] = useState<Record<string, boolean>>(() => {
-    try { return JSON.parse(localStorage.getItem('nha-trang-checklist') || '{}') } catch { return {} }
+    try { return { ...confirmedChecklistState, ...JSON.parse(localStorage.getItem('nha-trang-checklist') || '{}') } } catch { return { ...confirmedChecklistState } }
   })
   const [weather, setWeather] = useState<WeatherData | null>(null)
   const [weatherError, setWeatherError] = useState(false)
@@ -87,6 +122,7 @@ function App() {
 
   const goTab = (tab: Tab) => {
     setActiveTab(tab)
+    window.history.replaceState(null, '', tab === 'home' ? window.location.pathname : `${window.location.pathname}?tab=${tab}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -95,8 +131,9 @@ function App() {
   return (
     <div className="app-shell">
       <main>
-        {activeTab === 'home' && <HomeView countdown={countdown} weather={weather} checklistDone={checklistDone} checklistTotal={checklistTotal} reservationDone={reservationDone} nextTodo={nextTodo?.label} checked={checked} toggleCheck={(id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))} goTab={goTab} setSelectedDay={setSelectedDay} />}
-        {activeTab === 'schedule' && <ScheduleView selectedDay={selectedDay} setSelectedDay={setSelectedDay} setSelectedItem={setSelectedItem} openMap={openMap} />}
+        {activeTab === 'home' && <HomeView countdown={countdown} weather={weather} checklistDone={checklistDone} checklistTotal={checklistTotal} reservationDone={reservationDone} reservationTotal={reservationItems.length} nextTodo={nextTodo?.label} checked={checked} toggleCheck={(id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))} goTab={goTab} setSelectedDay={setSelectedDay} />}
+        {activeTab === 'schedule' && <ScheduleView selectedDay={selectedDay} setSelectedDay={setSelectedDay} setSelectedItem={setSelectedItem} setSelectedReservation={setSelectedReservation} openMap={openMap} />}
+        {activeTab === 'bookings' && <BookingsView setSelectedReservation={setSelectedReservation} showSchedule={(day) => { setSelectedDay(day); goTab('schedule') }} />}
         {activeTab === 'checklist' && <ChecklistView checked={checked} setChecked={setChecked} total={checklistTotal} done={checklistDone} />}
         {activeTab === 'tools' && <ToolsView weather={weather} weatherError={weatherError} refreshWeather={loadWeather} rate={rate} rateError={rateError} refreshRate={loadRate} amount={vndAmount} setAmount={setVndAmount} />}
       </main>
@@ -111,28 +148,30 @@ function App() {
       </nav>
 
       {selectedItem && <DetailSheet item={selectedItem} close={() => setSelectedItem(null)} openMap={openMap} />}
+      {selectedReservation && <ReservationSheet reservation={selectedReservation} close={() => setSelectedReservation(null)} showSchedule={(day) => { setSelectedReservation(null); setSelectedDay(day); goTab('schedule') }} />}
     </div>
   )
 }
 
 type HomeProps = {
-  countdown: number; weather: WeatherData | null; checklistDone: number; checklistTotal: number; reservationDone: number; nextTodo?: string
+  countdown: number; weather: WeatherData | null; checklistDone: number; checklistTotal: number; reservationDone: number; reservationTotal: number; nextTodo?: string
   checked: Record<string, boolean>; toggleCheck: (id: string) => void; goTab: (tab: Tab) => void; setSelectedDay: (day: number) => void
 }
 
-function HomeView({ countdown, weather, checklistDone, checklistTotal, reservationDone, nextTodo, checked, toggleCheck, goTab, setSelectedDay }: HomeProps) {
+function HomeView({ countdown, weather, checklistDone, checklistTotal, reservationDone, reservationTotal, nextTodo, checked, toggleCheck, goTab, setSelectedDay }: HomeProps) {
   const todayWeather = weather?.current
   const tripStarted = countdown <= 0
+  const quickItems = checklistGroups.slice(1).flatMap((group) => group.items).filter((item) => !checked[item.id]).slice(0, 3)
   return <div className="view home-view">
     <section className="hero">
-      <img src="/nha-trang-hero.png" alt="노을이 비치는 나트랑 바다" />
+      <img src={`${import.meta.env.BASE_URL}nha-trang-hero.png`} alt="노을이 비치는 나트랑 바다" />
       <div className="hero-shade" />
       <div className="hero-top"><span>우리 가족 여행</span><span className="live-dot">LIVE PLAN</span></div>
       <div className="hero-content">
         <p className="eyebrow">VIETNAM · NHA TRANG</p>
-        <h1>여섯 명의<br />여름 휴가</h1>
+        <h1>우리 가족의<br />첫 해외여행<br />탐방기</h1>
         <div className="hero-meta">
-          <div><CalendarDays size={17} /><span>2026. 8. 19 — 22</span></div>
+          <div><CalendarDays size={17} /><span>2026. 8. 19 — 23</span></div>
           <div><MapPin size={17} /><span>나트랑 · 판랑</span></div>
         </div>
       </div>
@@ -141,9 +180,9 @@ function HomeView({ countdown, weather, checklistDone, checklistTotal, reservati
 
     <div className="content-stack overlap">
       <section className="status-row">
-        <button className="mini-status" onClick={() => goTab('tools')}>
-          <span className="status-icon sun"><Sun size={21} /></span>
-          <span><small>나트랑 지금</small><strong>{todayWeather ? `${Math.round(todayWeather.temperature_2m)}° · ${weatherLabel(todayWeather.weather_code)}` : '날씨 불러오는 중'}</strong></span>
+        <button className="mini-status weather-status" onClick={() => goTab('tools')}>
+          <span className="status-icon weather-mark"><WeatherMiniIcon code={todayWeather?.weather_code} /></span>
+          <span><small>나트랑 현재 날씨</small>{todayWeather ? <strong><b>{Math.round(todayWeather.temperature_2m)}°</b><em>{weatherLabel(todayWeather.weather_code)}</em></strong> : <strong>날씨 확인 중</strong>}</span>
           <ChevronRight size={17} />
         </button>
         <button className="mini-status" onClick={() => goTab('checklist')}>
@@ -165,14 +204,14 @@ function HomeView({ countdown, weather, checklistDone, checklistTotal, reservati
       </section>
 
       <section className="booking-card">
-        <div className="booking-top"><span className="round-icon"><TicketCheck size={20} /></span><div><small>예약 체크</small><strong>{reservationDone} / 7 완료</strong></div><div className="progress-ring" style={{ '--value': `${reservationDone / 7 * 100}%` } as React.CSSProperties}><span>{Math.round(reservationDone / 7 * 100)}%</span></div></div>
-        {nextTodo ? <button className="next-task" onClick={() => goTab('checklist')}><span><CircleAlert size={17} /> 다음으로 챙길 것</span><strong>{nextTodo}</strong><ChevronRight size={17} /></button> : <div className="all-done"><Sparkles size={18} /> 중요한 예약을 모두 챙겼어요!</div>}
+        <div className="booking-top"><span className="round-icon"><TicketCheck size={20} /></span><div><small>예약 현황</small><strong>{reservationDone} / {reservationTotal} 완료</strong></div><div className="progress-ring" style={{ '--value': `${reservationDone / reservationTotal * 100}%` } as React.CSSProperties}><span>{Math.round(reservationDone / reservationTotal * 100)}%</span></div></div>
+        {nextTodo ? <button className="next-task" onClick={() => goTab('checklist')}><span><CircleAlert size={17} /> 다음으로 챙길 것</span><strong>{nextTodo}</strong><ChevronRight size={17} /></button> : <button className="all-done" onClick={() => goTab('bookings')}><TicketCheck size={18} /><span>예약 {reservationTotal}건의 상세 내역 보기</span><ChevronRight size={17} /></button>}
       </section>
 
       <section>
         <div className="section-heading"><div><p className="eyebrow coral">DON'T FORGET</p><h2>먼저 챙겨요</h2></div><button onClick={() => goTab('checklist')}>전체 보기 <ChevronRight size={16} /></button></div>
         <div className="quick-checks">
-          {checklistGroups[0].items.slice(0, 3).map((item) => <button key={item.id} onClick={() => toggleCheck(item.id)} className={checked[item.id] ? 'done' : ''}><span className="checkbox">{checked[item.id] && <Check size={15} />}</span><span>{item.label}</span></button>)}
+          {quickItems.map((item) => <button key={item.id} onClick={() => toggleCheck(item.id)} className={checked[item.id] ? 'done' : ''}><span className="checkbox">{checked[item.id] && <Check size={15} />}</span><span>{item.label}</span></button>)}
         </div>
       </section>
 
@@ -181,7 +220,7 @@ function HomeView({ countdown, weather, checklistDone, checklistTotal, reservati
   </div>
 }
 
-function ScheduleView({ selectedDay, setSelectedDay, setSelectedItem, openMap }: { selectedDay: number; setSelectedDay: (value: number) => void; setSelectedItem: (item: PlanItem) => void; openMap: (query: string) => void }) {
+function ScheduleView({ selectedDay, setSelectedDay, setSelectedItem, setSelectedReservation, openMap }: { selectedDay: number; setSelectedDay: (value: number) => void; setSelectedItem: (item: PlanItem) => void; setSelectedReservation: (reservation: Reservation) => void; openMap: (query: string) => void }) {
   const day = tripDays[selectedDay]
   return <div className="view page-view">
     <header className="page-header dark-header"><p className="eyebrow">OUR JOURNEY</p><h1>전체 일정</h1><p>{totalScheduleItems}개의 순간, 하나의 가족 여행</p></header>
@@ -191,16 +230,53 @@ function ScheduleView({ selectedDay, setSelectedDay, setSelectedItem, openMap }:
     <div className="schedule-content">
       <div className="day-title"><div><span>DAY {selectedDay + 1}</span><h2>{day.theme}</h2><p>{day.summary}</p></div><div className="date-badge"><strong>{day.dateLabel.split('.')[1]}</strong><small>AUG</small></div></div>
       <div className="timeline">
-        {day.items.map((item, index) => <article key={item.id} className={`timeline-item ${item.highlight ? 'highlight' : ''}`}>
-          <div className="timeline-rail"><span className="time">{item.time}</span><i>{index + 1}</i></div>
-          <button className="timeline-card" onClick={() => setSelectedItem(item)}>
-            <div className="timeline-card-top"><div><h3>{item.title}</h3>{item.subtitle && <p>{item.subtitle}</p>}</div>{item.action && <span className={`action-chip action-${item.action}`}>{item.action}</span>}</div>
-            {(item.duration || item.transport) && <div className="item-meta">{item.duration && <span><Clock3 size={14} />{item.duration}</span>}{item.transport && <span><Navigation size={14} />{item.transport}</span>}</div>}
-            {item.highlight && <div className="change-note"><Info size={15} /> 변경된 최신 일정</div>}
-            <div className="card-actions"><span>자세히 보기 <ChevronRight size={15} /></span>{item.mapQuery && <button onClick={(event) => { event.stopPropagation(); openMap(item.mapQuery!) }}><MapPin size={15} /> 지도</button>}</div>
-          </button>
-        </article>)}
+        {day.items.map((item, index) => {
+          const booking = item.reservationId ? reservations.find((reservation) => reservation.id === item.reservationId) : undefined
+          return <article key={item.id} className={`timeline-item ${item.highlight ? 'highlight' : ''}`}>
+            <div className="timeline-rail"><span className="time">{item.time}</span><i>{index + 1}</i></div>
+            <div className="timeline-card" role="button" tabIndex={0} onClick={() => setSelectedItem(item)} onKeyDown={(event) => { if (event.key === 'Enter') setSelectedItem(item) }}>
+              <div className="timeline-card-top"><div><h3>{item.title}</h3>{item.subtitle && <p>{item.subtitle}</p>}</div>{item.action && <span className={`action-chip action-${item.action}`}>{item.action}</span>}</div>
+              {(item.duration || item.transport || item.serviceLabel) && <div className="item-meta">{item.duration && <span className="duration-meta"><Clock3 size={14} />{item.duration}</span>}{item.transport && <span className={`transport-meta tone-${transportTone(item.transport)}`}><Navigation size={14} />{item.transport}</span>}{item.serviceLabel && <span className="service-meta"><Luggage size={14} />{item.serviceLabel}</span>}</div>}
+              {item.highlight && <div className="change-note"><Info size={15} /> 변경된 최신 일정</div>}
+              <div className="card-actions"><span>자세히 보기 <ChevronRight size={15} /></span><div>{booking && <button className="booking-action" onClick={(event) => { event.stopPropagation(); setSelectedReservation(booking) }}><TicketCheck size={14} /> {booking.channel}</button>}{item.mapQuery && <button onClick={(event) => { event.stopPropagation(); openMap(item.mapQuery!) }}><MapPin size={15} /> 지도</button>}</div></div>
+            </div>
+          </article>
+        })}
       </div>
+    </div>
+  </div>
+}
+
+function ChannelIcon({ channel, size = 16 }: { channel: Reservation['channel']; size?: number }) {
+  if (channel === '티웨이항공') return <Plane size={size} />
+  if (channel === '카카오톡') return <MessageCircle size={size} />
+  if (channel === '이메일') return <Mail size={size} />
+  if (channel === 'Google · TableCheck') return <MapPin size={size} />
+  return <TicketCheck size={size} />
+}
+
+function BookingsView({ setSelectedReservation, showSchedule }: { setSelectedReservation: (reservation: Reservation) => void; showSchedule: (day: number) => void }) {
+  return <div className="view page-view bookings-view">
+    <header className="page-header dark-header"><p className="eyebrow">BOOKING FILE</p><h1>상세 예약 내역</h1><p>예약 채널과 시간, 차량 조건까지 한곳에 모았어요.</p></header>
+    <section className="booking-summary">
+      <div><span><TicketCheck size={22} /></span><div><small>확정된 예약</small><strong>{reservations.length}건</strong></div></div>
+      <div className="booking-summary-state"><Check size={15} /> 모두 일정에 연결됨</div>
+    </section>
+    <div className="booking-days">
+      {tripDays.map((day, dayIndex) => {
+        const dayBookings = reservations.filter((reservation) => reservation.date === day.date)
+        if (!dayBookings.length) return null
+        return <section key={day.date} className="booking-day">
+          <div className="booking-date-heading"><div><span>DAY {dayIndex + 1}</span><strong>{day.dateLabel} ({day.weekday})</strong></div><button onClick={() => showSchedule(dayIndex)}>일정 보기 <ChevronRight size={15} /></button></div>
+          <div className="booking-list">
+            {dayBookings.map((reservation) => <button key={reservation.id} className="reservation-card" onClick={() => setSelectedReservation(reservation)}>
+              <span className="reservation-channel-icon"><ChannelIcon channel={reservation.channel} size={18} /></span>
+              <span className="reservation-card-copy"><span className="reservation-card-top"><em>{reservation.channel}</em><i><Check size={11} /> 확정</i></span><strong>{reservation.title}</strong><small><Clock3 size={12} /> {reservation.time}</small><small><MapPin size={12} /> {reservation.location}</small></span>
+              <ChevronRight size={18} />
+            </button>)}
+          </div>
+        </section>
+      })}
     </div>
   </div>
 }
@@ -220,34 +296,49 @@ function ChecklistView({ checked, setChecked, total, done }: { checked: Record<s
         const isOpen = openGroups[group.title]
         return <section className="check-group" key={group.title}>
           <button className="group-heading" onClick={() => setOpenGroups((prev) => ({ ...prev, [group.title]: !prev[group.title] }))}><span className="group-emoji">{group.emoji}</span><span><strong>{group.title}</strong><small>{groupDone} / {group.items.length} 완료</small></span><ChevronDown size={20} className={isOpen ? 'rotate' : ''} /></button>
-          {isOpen && <div className="group-items">{group.items.map((item) => <button key={item.id} className={`check-item ${checked[item.id] ? 'done' : ''}`} onClick={() => setChecked((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}><span className="checkbox">{checked[item.id] && <Check size={16} />}</span><span className="check-copy"><strong>{item.label}</strong>{item.note && <small>{item.note}</small>}</span>{item.priority && !checked[item.id] && <em>중요</em>}</button>)}</div>}
+          {isOpen && <div className="group-items">{group.items.map((item) => <button key={item.id} className={`check-item ${checked[item.id] ? 'done' : ''}`} onClick={() => setChecked((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}><span className="checkbox">{checked[item.id] && <Check size={16} />}</span><span className="check-copy"><strong>{item.label}</strong>{item.note && <small>{item.note}</small>}</span>{item.confirmed && checked[item.id] ? <em className="confirmed-label">예약 완료</em> : item.priority && !checked[item.id] ? <em>중요</em> : null}</button>)}</div>}
         </section>
       })}
     </div>
-    {done > 0 && <button className="reset-button" onClick={() => setChecked({})}>체크 항목 초기화</button>}
+    {done > 0 && <button className="reset-button" onClick={() => setChecked({ ...confirmedChecklistState })}>개인 준비물 체크 초기화</button>}
   </div>
 }
 
 function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, refreshRate, amount, setAmount }: { weather: WeatherData | null; weatherError: boolean; refreshWeather: () => Promise<void>; rate: RateData | null; rateError: boolean; refreshRate: () => Promise<void>; amount: number; setAmount: (value: number) => void }) {
-  const converted = rate ? amount * rate.rate : 0
+  const [manualRate, setManualRate] = useState(() => localStorage.getItem('nha-trang-custom-rate') || '')
+  const [direction, setDirection] = useState<'vnd' | 'krw'>(() => new URLSearchParams(window.location.search).get('currency') === 'krw' ? 'krw' : 'vnd')
+  const [krwAmount, setKrwAmount] = useState(10000)
+  const marketRatePerTenThousand = rate ? rate.rate * 10000 : null
+  const appliedRatePerTenThousand = manualRate ? Number(manualRate) : marketRatePerTenThousand
+  const convertedKrw = appliedRatePerTenThousand ? amount / 10000 * appliedRatePerTenThousand : 0
+  const convertedVnd = appliedRatePerTenThousand ? krwAmount / appliedRatePerTenThousand * 10000 : 0
+  const vndPerKrw = appliedRatePerTenThousand ? 10000 / appliedRatePerTenThousand : 0
+  const isCustomRate = manualRate !== ''
+
+  useEffect(() => {
+    if (manualRate) localStorage.setItem('nha-trang-custom-rate', manualRate)
+    else localStorage.removeItem('nha-trang-custom-rate')
+  }, [manualRate])
+
   return <div className="view page-view tools-view">
     <header className="page-header dark-header"><p className="eyebrow">LOCAL COMPANION</p><h1>현지 도구</h1><p>날씨부터 환율까지, 여행 중 바로 확인해요.</p></header>
     <div className="tools-content">
       <section className="weather-card">
-        <div className="tool-heading"><div><span className="tool-icon"><ThermometerSun size={21} /></span><div><small>실시간 날씨</small><h2>나트랑</h2></div></div><button aria-label="날씨 새로고침" onClick={() => void refreshWeather()}><RefreshCw size={18} /></button></div>
-        {weather ? <><div className="current-weather"><div><strong>{Math.round(weather.current.temperature_2m)}°</strong><span>{weatherLabel(weather.current.weather_code)}</span><small>체감 {Math.round(weather.current.apparent_temperature)}°</small></div><Sun size={72} strokeWidth={1.25} /></div>
+        <div className="tool-heading"><div><span className="tool-icon"><Cloud size={21} /></span><div><small>실시간 날씨</small><h2>나트랑</h2></div></div><button aria-label="날씨 새로고침" onClick={() => void refreshWeather()}><RefreshCw size={18} /></button></div>
+        {weather ? <><div className="current-weather"><div><strong>{Math.round(weather.current.temperature_2m)}°</strong><span>{weatherLabel(weather.current.weather_code)}</span><small>체감 {Math.round(weather.current.apparent_temperature)}°</small></div><div className="condition-word">NOW<br /><small>NHA TRANG</small></div></div>
           <div className="weather-stats"><span><Umbrella size={17} /><small>습도</small><strong>{weather.current.relative_humidity_2m}%</strong></span><span><Wind size={17} /><small>바람</small><strong>{Math.round(weather.current.wind_speed_10m)} km/h</strong></span><span><CloudRain size={17} /><small>오늘 비</small><strong>{weather.daily.precipitation_probability_max[0]}%</strong></span></div>
-          <div className="forecast-strip">{weather.daily.time.slice(0, 5).map((date, index) => <div key={date}><small>{index === 0 ? '오늘' : new Date(`${date}T00:00:00`).toLocaleDateString('ko-KR', { weekday: 'short' })}</small><Sun size={19} /><strong>{Math.round(weather.daily.temperature_2m_max[index])}°</strong><span>{Math.round(weather.daily.temperature_2m_min[index])}°</span></div>)}</div>
+          <div className="forecast-strip">{weather.daily.time.slice(0, 5).map((date, index) => <div key={date}><small>{index === 0 ? '오늘' : new Date(`${date}T00:00:00`).toLocaleDateString('ko-KR', { weekday: 'short' })}</small>{weather.daily.precipitation_probability_max[index] >= 40 ? <CloudRain size={18} /> : <Cloud size={18} />}<strong>{Math.round(weather.daily.temperature_2m_max[index])}°</strong><span>{weather.daily.precipitation_probability_max[index]}%</span></div>)}</div>
           <p className="source-note">Open-Meteo 제공 · 예보는 수시로 바뀔 수 있어요</p></> : <div className="tool-loading">{weatherError ? <><CircleAlert size={22} /><span>날씨를 불러오지 못했어요.</span><button onClick={() => void refreshWeather()}>다시 시도</button></> : <><RefreshCw size={22} className="spin" /><span>나트랑 날씨 확인 중…</span></>}</div>}
       </section>
 
       <section className="converter-card">
         <div className="tool-heading"><div><span className="tool-icon coral-bg"><ArrowDownUp size={20} /></span><div><small>오늘의 환율</small><h2>동 ↔ 원 계산기</h2></div></div><button aria-label="환율 새로고침" onClick={() => void refreshRate()}><RefreshCw size={18} /></button></div>
-        {rate ? <><label className="money-input"><span><i>₫</i><small>베트남 동 VND</small></span><input inputMode="numeric" value={amount || ''} onChange={(event) => setAmount(Number(event.target.value.replace(/\D/g, '')))} aria-label="베트남 동 금액" /></label>
-          <div className="swap-line"><span /><i><ArrowDownUp size={16} /></i><span /></div>
-          <div className="money-result"><span><i>₩</i><small>한국 원 KRW</small></span><strong>{formatNumber(converted)}원</strong></div>
-          <div className="quick-amounts">{[100000, 500000, 1000000, 2000000].map((value) => <button key={value} className={amount === value ? 'active' : ''} onClick={() => setAmount(value)}>{value / 10000}만 동</button>)}</div>
-          <p className="source-note">1만 동 ≈ {formatNumber(10000 * rate.rate)}원 · {rate.date} 기준 · 실제 결제 환율과 다를 수 있어요</p></> : <div className="tool-loading">{rateError ? <><CircleAlert size={22} /><span>환율을 불러오지 못했어요.</span><button onClick={() => void refreshRate()}>다시 시도</button></> : <><RefreshCw size={22} className="spin" /><span>환율 확인 중…</span></>}</div>}
+        {rate ? <><div className="rate-editor"><div><strong>적용 환율</strong><small>{isCustomRate ? '직접 설정한 환율' : `${rate.date} 시장 환율`}</small></div><label><span>1만 동 =</span><input inputMode="decimal" value={isCustomRate ? manualRate : marketRatePerTenThousand?.toFixed(1) ?? ''} onChange={(event) => setManualRate(event.target.value.replace(/[^0-9.]/g, ''))} aria-label="1만 동당 적용 원화" /><span>원</span></label><p className="rate-reverse">1원 = <strong>{new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 2 }).format(vndPerKrw)}동</strong></p>{isCustomRate && <button onClick={() => setManualRate('')}>시장 환율로</button>}</div>
+          {direction === 'vnd' ? <label className="money-input"><span><i>₫</i><small>베트남 동 VND</small></span><input inputMode="numeric" value={amount ? formatNumber(amount) : ''} onChange={(event) => setAmount(Number(event.target.value.replace(/\D/g, '')))} aria-label="베트남 동 금액" /><em className="money-reading">{formatVndReading(amount)}</em></label> : <label className="money-input"><span><i>₩</i><small>한국 원 KRW</small></span><input inputMode="numeric" value={krwAmount ? formatNumber(krwAmount) : ''} onChange={(event) => setKrwAmount(Number(event.target.value.replace(/\D/g, '')))} aria-label="한국 원 금액" /><em className="money-reading">{formatKrwReading(krwAmount)}</em></label>}
+          <div className="swap-line"><span /><button onClick={() => setDirection((current) => current === 'vnd' ? 'krw' : 'vnd')} aria-label="환율 계산 방향 바꾸기"><ArrowDownUp size={17} /></button><span /></div>
+          {direction === 'vnd' ? <div className="money-result"><span><i>₩</i><small>한국 원 KRW</small></span><strong>{formatNumber(convertedKrw)}원</strong></div> : <div className="money-result"><span><i>₫</i><small>베트남 동 VND</small></span><div className="money-result-value"><strong>{formatNumber(convertedVnd)}동</strong><em>{formatVndReading(convertedVnd)}</em></div></div>}
+          <div className="quick-amounts">{direction === 'vnd' ? [100000, 500000, 1000000, 2000000].map((value) => <button key={value} className={amount === value ? 'active' : ''} onClick={() => setAmount(value)}><strong>{formatNumber(value)}동</strong><small>{formatVndReading(value)}</small></button>) : [10000, 50000, 100000, 500000].map((value) => <button key={value} className={krwAmount === value ? 'active' : ''} onClick={() => setKrwAmount(value)}><strong>{formatNumber(value)}원</strong><small>{formatKrwReading(value)}</small></button>)}</div>
+          <p className="source-note">API 환율: 1만 동 = {formatNumber(marketRatePerTenThousand ?? 0)}원 · 실제 환전·카드 결제 환율과 다를 수 있어요</p></> : <div className="tool-loading">{rateError ? <><CircleAlert size={22} /><span>환율을 불러오지 못했어요.</span><button onClick={() => void refreshRate()}>다시 시도</button></> : <><RefreshCw size={22} className="spin" /><span>환율 확인 중…</span></>}</div>}
       </section>
 
       <section className="tips-card"><div className="tool-heading"><div><span className="tool-icon yellow-bg"><Sparkles size={20} /></span><div><small>알아두면 좋아요</small><h2>현지 메모</h2></div></div></div>
@@ -270,10 +361,39 @@ function DetailSheet({ item, close, openMap }: { item: PlanItem; close: () => vo
       <button className="sheet-handle" onClick={close} aria-label="닫기"><span /></button>
       <div className="sheet-time"><span>{item.time}</span>{item.action && <em>{item.action}</em>}</div>
       <h2>{item.title}</h2>{item.subtitle && <p className="sheet-subtitle">{item.subtitle}</p>}
-      {(item.duration || item.transport) && <div className="sheet-meta">{item.duration && <span><Clock3 size={17} />{item.duration}</span>}{item.transport && <span><Navigation size={17} />{item.transport}</span>}</div>}
+      {(item.duration || item.transport || item.serviceLabel) && <div className="sheet-meta">{item.duration && <span className="duration-meta"><Clock3 size={17} />{item.duration}</span>}{item.transport && <span className={`transport-meta tone-${transportTone(item.transport)}`}><Navigation size={17} />{item.transport}</span>}{item.serviceLabel && <span className="service-meta"><Luggage size={17} />{item.serviceLabel}</span>}</div>}
       {item.description && <p className="sheet-description">{item.description}</p>}
       {item.tips && <div className="tip-box"><strong><Info size={17} /> 꼭 확인해요</strong>{item.tips.map((tip) => <p key={tip}>{tip}</p>)}</div>}
       {item.mapQuery && <button className="map-button" onClick={() => openMap(item.mapQuery!)}><MapPin size={18} /> Google 지도에서 보기 <ExternalLink size={16} /></button>}
+    </section>
+  </div>
+}
+
+function ReservationSheet({ reservation, close, showSchedule }: { reservation: Reservation; close: () => void; showSchedule: (day: number) => void }) {
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => event.key === 'Escape' && close()
+    window.addEventListener('keydown', handler)
+    document.body.classList.add('modal-open')
+    return () => { window.removeEventListener('keydown', handler); document.body.classList.remove('modal-open') }
+  }, [close])
+
+  return <div className="sheet-layer" role="dialog" aria-modal="true" aria-label={`${reservation.title} 예약 상세`} onClick={close}>
+    <section className="detail-sheet reservation-sheet" onClick={(event) => event.stopPropagation()}>
+      <button className="sheet-handle" onClick={close} aria-label="닫기"><span /></button>
+      <div className="reservation-sheet-head"><span className="reservation-channel-icon"><ChannelIcon channel={reservation.channel} size={20} /></span><div><small>{reservation.channel}</small><span><Check size={12} /> 예약 확정</span></div></div>
+      <h2>{reservation.title}</h2>
+      <p className="sheet-subtitle">{reservation.dateLabel} · {reservation.time}</p>
+
+      <div className="reservation-facts">
+        <div><small>인원</small><strong><Users size={15} /> {reservation.party}</strong></div>
+        <div><small>장소</small><strong><MapPin size={15} /> {reservation.location}</strong></div>
+        {reservation.transport && <div><small>이동</small><strong><Navigation size={15} /> {reservation.transport}</strong></div>}
+        {reservation.amount && <div><small>금액</small><strong><WalletCards size={15} /> {reservation.amount}</strong></div>}
+        {reservation.payment && <div><small>결제</small><strong><TicketCheck size={15} /> {reservation.payment}</strong></div>}
+      </div>
+
+      <div className="reservation-notes"><strong><Info size={16} /> 예약 메모</strong>{reservation.notes.map((note) => <p key={note}>{note}</p>)}</div>
+      <button className="schedule-link-button" onClick={() => showSchedule(reservation.scheduleDay)}><CalendarDays size={18} /> 이 예약이 포함된 일정 보기 <ChevronRight size={17} /></button>
     </section>
   </div>
 }

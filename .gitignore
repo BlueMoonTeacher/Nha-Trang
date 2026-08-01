@@ -6,3 +6,4 @@ vite.config.d.ts
 .DS_Store
 *.log
 mobile-home*.png
+mobile-*.png

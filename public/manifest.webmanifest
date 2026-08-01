@@ -1,10 +1,10 @@
 {
-  "name": "우리 가족 나트랑 여행",
+  "name": "우리 가족의 첫 해외여행 탐방기",
   "short_name": "나트랑 여행",
   "description": "가족 여행 일정, 준비물, 날씨와 환율",
-  "start_url": "/",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#f5f1e9",
   "theme_color": "#0c403d",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
 }
