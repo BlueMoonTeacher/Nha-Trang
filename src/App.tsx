@@ -3,7 +3,7 @@ import {
   ArrowDownUp, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight,
   Banknote, CircleAlert, Clock3, Cloud, CloudRain, CreditCard, Download, ExternalLink, Home, Info,
   Landmark, Luggage, Mail, MapPin, MessageCircle, Navigation, Plane, ReceiptText,
-  PiggyBank, RefreshCw, ShieldCheck, ShoppingBasket, Sparkles, StickyNote, Tags, TicketCheck, Users, Umbrella, WalletCards, Wind,
+  PiggyBank, RefreshCw, ShieldCheck, ShoppingBasket, Sparkles, StickyNote, Tags, TicketCheck, Users, Umbrella, WalletCards, Wind, X,
 } from 'lucide-react'
 import { checklistGroups, confirmedChecklistState, lotteMartCartNote, lotteMartGroups, lotteMartList, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
 
@@ -575,22 +575,51 @@ function ShoppingSheet({ close, bought, toggleBought }: { close: () => void; bou
 }
 
 function ShoppingListContent({ bought, toggleBought, showCartNote }: { bought: Record<string, boolean>; toggleBought: (id: string) => void; showCartNote?: boolean }) {
-  return <div className="shopping-list">
-    {lotteMartGroups.map((group) => <section key={group.id} className="shopping-group">
-      <div className="shopping-group-head"><strong>{group.title}</strong>{group.note && <p>{group.note}</p>}</div>
-      {group.items.map((item) => <button key={item.id} type="button" className={`shopping-item ${bought[item.id] ? 'done' : ''}`} onClick={() => toggleBought(item.id)}>
-        <img src={`${import.meta.env.BASE_URL}${item.image}`} alt="" />
-        <span className="shopping-copy"><strong>{item.name}{item.badge && <i>{item.badge}</i>}</strong><small>{item.localName}</small><em>{item.hint}</em></span>
-        <span className="checkbox">{bought[item.id] && <Check size={16} />}</span>
-      </button>)}
-    </section>)}
-    {showCartNote && <aside className="shopping-cart-note">
-      <strong>{lotteMartCartNote.title}</strong>
-      {lotteMartCartNote.lines.map((line) => <p key={line}>{line}</p>)}
-      <em>{lotteMartCartNote.caution}</em>
-    </aside>}
-    <p className="shopping-footnote">첨부한 실물 사진과 같은 제품을 먼저 찾고, 없으면 비슷한 제품으로 고르면 돼요.</p>
-  </div>
+  const [preview, setPreview] = useState<{ src: string; name: string; localName: string } | null>(null)
+
+  useEffect(() => {
+    if (!preview) return
+    const handler = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      event.stopImmediatePropagation()
+      setPreview(null)
+    }
+    window.addEventListener('keydown', handler, true)
+    return () => window.removeEventListener('keydown', handler, true)
+  }, [preview])
+
+  return <>
+    <div className="shopping-list">
+      {lotteMartGroups.map((group) => <section key={group.id} className="shopping-group">
+        <div className="shopping-group-head"><strong>{group.title}</strong>{group.note && <p>{group.note}</p>}</div>
+        {group.items.map((item) => {
+          const src = `${import.meta.env.BASE_URL}${item.image}`
+          return <div key={item.id} className={`shopping-item ${bought[item.id] ? 'done' : ''}`}>
+            <button type="button" className="shopping-thumb" onClick={() => setPreview({ src, name: item.name, localName: item.localName })} aria-label={`${item.name} 사진 크게 보기`}>
+              <img src={src} alt="" />
+            </button>
+            <button type="button" className="shopping-main" onClick={() => toggleBought(item.id)}>
+              <span className="shopping-copy"><strong>{item.name}{item.badge && <i>{item.badge}</i>}</strong><small>{item.localName}</small><em>{item.hint}</em></span>
+              <span className="checkbox">{bought[item.id] && <Check size={16} />}</span>
+            </button>
+          </div>
+        })}
+      </section>)}
+      {showCartNote && <aside className="shopping-cart-note">
+        <strong>{lotteMartCartNote.title}</strong>
+        {lotteMartCartNote.lines.map((line) => <p key={line}>{line}</p>)}
+        <em>{lotteMartCartNote.caution}</em>
+      </aside>}
+      <p className="shopping-footnote">사진을 눌러 크게 보고 매장 제품과 비교해요. 같은 브랜드가 없으면 비슷한 제품으로 고르면 돼요.</p>
+    </div>
+    {preview && <div className="image-preview-layer" role="dialog" aria-modal="true" aria-label={`${preview.name} 확대 사진`} onClick={() => setPreview(null)}>
+      <figure className="image-preview" onClick={(event) => event.stopPropagation()}>
+        <button type="button" className="image-preview-close" onClick={() => setPreview(null)} aria-label="닫기"><X size={18} /></button>
+        <img src={preview.src} alt={preview.name} />
+        <figcaption><strong>{preview.name}</strong><small>{preview.localName}</small></figcaption>
+      </figure>
+    </div>}
+  </>
 }
 
 function ReservationSheet({ reservation, close, showSchedule }: { reservation: Reservation; close: () => void; showSchedule: (day: number) => void }) {

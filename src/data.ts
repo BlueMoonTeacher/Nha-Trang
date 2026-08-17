@@ -46,8 +46,8 @@ export const tripDays: TripDay[] = [
       { id: 'd20-temple', time: '09:00', title: '포나가르 사원', subtitle: '르모어 호텔에서 차로 약 15분', duration: '1시간 30분', transport: 'Grab', description: '비교적 선선한 오전에 둘러봐요. 사원·물놀이·머드스파가 이어지므로 너무 짧지 않고 갈아입기 편한 옷과 샌들을 착용해요.', tips: ['어깨와 무릎을 가릴 얇은 긴팔 셔츠·가디건 준비', '너무 짧은 옷은 피하고 갈아입기 쉬운 옷 착용', '입구의 무료 가운 대여 가능'], action: '필수', mapQuery: 'Ponagar Temple Nha Trang', memo: '포나가르 사원 일정이 빨리 끝나면 내려오는 길에 담시장 들렀다가 라냐로!' },
       { id: 'd20-lunch', time: '11:00', title: '점심 · 라냐', subtitle: '식사권 구매 완료 · 5명', duration: '1시간', transport: 'Grab', description: '마이리얼트립에서 라냐 식사권 구매가 확정됐습니다. 곱창쌀국수, 비빔쌀국수와 넴느엉을 맛봐요.', tips: ['이용 전 바우처 사용 방법 확인', '식당 도착 시 모바일 바우처 제시'], action: '예약완료', reservationId: 'lanha-ticket', mapQuery: 'La Nha Nha Trang restaurant' },
       { id: 'd20-coffee', time: '12:00', title: 'CCCP 커피 홍방점', subtitle: '라냐에서 도보 4분', duration: '1시간', transport: '도보', tips: ['반미판 반미 포장 · 도보 1분', '그릭수블라키 치킨랩 포장 · 도보 5분'], mapQuery: 'CCCP Coffee Hong Bang Nha Trang' },
-      { id: 'd20-luggage', time: '13:00', title: '르모어 호텔에서 짐 찾기', subtitle: '도보 4분 또는 Grab 1분', transport: '도보', serviceLabel: '짐 찾기' },
-      { id: 'd20-mart', time: '13:10', title: '롯데마트 장보기', subtitle: '나트랑점 또는 골드코스트점', duration: '약 1시간 20분', transport: 'Grab', description: '선물 아이쇼핑과 판랑 투어용 간식, 숙소에서 마실 음료를 준비해요. 장보기 리스트에서 살 물건을 미리 보고 체크해요.', mapQuery: 'Lotte Mart Nha Trang', shoppingList: true },
+      { id: 'd20-mart', time: '13:00', title: '롯데마트 장보기', subtitle: '나트랑점 또는 골드코스트점 · 캐리어 없이', duration: '약 1시간 10분', transport: 'Grab', description: '캐리어는 호텔에 두고 빈손으로 장봐요. 선물 아이쇼핑과 판랑 투어용 간식, 숙소에서 마실 음료를 준비해요.', tips: ['장보기 리스트에서 살 물건을 미리 보고 체크', '짐은 마트 후에 르모어에서 찾아요'], mapQuery: 'Lotte Mart Nha Trang', shoppingList: true },
+      { id: 'd20-luggage', time: '14:20', title: '르모어 호텔에서 짐 찾기', subtitle: '마트 후 들러요 · 14:30~40 출발', duration: '약 10분', transport: 'Grab', serviceLabel: '짐 찾기', description: '장보기를 마친 뒤 르모어에서 캐리어를 찾고, 14:30~14:40에 아미아나로 출발해요.', mapQuery: 'Le More Hotel Nha Trang' },
       { id: 'd20-checkin', time: '15:00', title: '아미아나 리조트 체크인', subtitle: '1박 · 약 125만원', duration: '1시간', transport: 'Grab', description: '짐을 풀고 리조트를 한 바퀴 둘러봅니다.', mapQuery: 'Amiana Resort Nha Trang' },
       { id: 'd20-swim', time: '16:00', title: '아미아나 수영', subtitle: '래쉬가드로 갈아입고 머드스파까지 한 번에', duration: '1시간 30분', description: '숙소에서 래쉬가드로 갈아입고 물놀이 가방에 머드스파 후 입을 옷과 젖은 래쉬가드를 넣을 방수가방을 챙겨 나가요.', tips: ['물놀이 가방 · 갈아입을 옷 · 방수가방/지퍼백 · 방수팩 챙기기', '물놀이 후 수건으로 물기만 닦기', '버기카 좌석에 수건을 깔고 머드스파로 바로 이동', '리조트 공용 타월을 이용하므로 객실 수건은 가져가지 않아도 됨'], action: '필수' },
       { id: 'd20-spa', time: '17:30', title: '노을 보며 머드스파', subtitle: '성인 5명 · 총 3,000,000동', duration: '60분', description: '아미아나 스파 오픈뷰 머드배스 예약이 확정됐습니다. 수영장에서 바로 이동해 스파복으로 갈아입고 이용해요.', tips: ['스파복으로 갈아입을 때 젖은 래쉬가드는 방수가방에 넣기', '머드스파 후 샤워하고 미리 챙긴 옷으로 갈아입기', '숙소에 들러 래쉬가드를 정리하고 화장·머리 등 재정비', '19:45 로비에서 TOM79 픽업 차량 탑승', '변경·취소는 48시간 전까지', '타월·머드복·차·물·과자·스팀·사우나 포함'], action: '예약완료', reservationId: 'amiana-mud', mapQuery: 'Amiana Resort Mud Bath' },
@@ -261,9 +261,8 @@ export const lotteMartGroups: ShoppingGroup[] = [
   },
   {
     id: 'drinks', title: '리조트 음료',
-    note: '술 안 마실 때는 코코넛워터를 냉장고에 넣어 두고, C2는 한두 번 마셔 보세요.',
+    note: 'C2는 베트남에서 한두 번 마셔볼 만하고, 더 시원한 맛은 Freeze 레몬민트예요.',
     items: [
-      { id: 'shop-coco', name: '비나밀크 코코넛워터', localName: 'Vinamilk Coco Fresh 330ml', hint: '차갑게 마시는 제품. 리조트 냉장고용으로 좋아요.', image: 'shopping/coco-fresh.jpg' },
       { id: 'shop-c2', name: 'C2 레몬 녹차', localName: 'C2 Green Tea Lemon', hint: '베트남에서 한두 번 마셔볼 만한 병음료예요.', image: 'shopping/c2-lemon.jpg' },
       { id: 'shop-c2freeze', name: 'C2 프리즈 레몬민트', localName: 'C2 Freeze Lemon Mint', hint: '더 시원한 맛을 좋아하면 이쪽으로.', image: 'shopping/c2-freeze.jpg' },
     ],
@@ -298,7 +297,7 @@ export const lotteMartCartNote = {
   title: '가족 5명 장바구니 예시',
   lines: [
     '맥주 10~12캔 · 사이공 스페셜 6 + 라루 또는 333 6',
-    'C2 4~5병 · 코코넛워터 3~5개',
+    'C2 4~5병',
     '사막용 물 + 포카리 또는 리바이브',
     '말린 망고 2봉 · 바나나칩 1~2봉 · 누룽지과자 2봉',
     'Gery 2개 · 마늘고추 땅콩 1통 · Bento 몇 봉 · Vifon 2개',

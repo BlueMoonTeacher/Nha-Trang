@@ -486,8 +486,10 @@ main { min-height: 100vh; }
 .shopping-group { display: flex; flex-direction: column; gap: 8px; }
 .shopping-group-head strong { display: block; font-size: 13px; letter-spacing: -.02em; }
 .shopping-group-head p { margin: 4px 0 2px; color: #5b6f6b; font-size: 11px; line-height: 1.55; font-weight: 500; }
-.shopping-item { width: 100%; border: 1px solid #e7e8e1; background: #fff; border-radius: 16px; padding: 8px; display: grid; grid-template-columns: 72px 1fr auto; gap: 10px; align-items: center; text-align: left; cursor: pointer; }
-.shopping-item img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; background: #f3f1ea; }
+.shopping-item { width: 100%; border: 1px solid #e7e8e1; background: #fff; border-radius: 16px; padding: 8px; display: grid; grid-template-columns: 72px 1fr; gap: 10px; align-items: center; }
+.shopping-thumb { border: 0; padding: 0; background: transparent; border-radius: 12px; cursor: zoom-in; }
+.shopping-thumb img { width: 72px; height: 72px; object-fit: cover; border-radius: 12px; background: #f3f1ea; display: block; }
+.shopping-main { min-width: 0; border: 0; background: transparent; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; text-align: left; cursor: pointer; padding: 0; }
 .shopping-copy { min-width: 0; display: flex; flex-direction: column; }
 .shopping-copy strong { font-size: 13px; letter-spacing: -.02em; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
 .shopping-copy strong i { font-style: normal; font-size: 9px; font-weight: 800; color: #9a5b12; background: #fff4e5; border-radius: 999px; padding: 2px 6px; }
@@ -505,6 +507,13 @@ main { min-height: 100vh; }
 .shopping-item.done .shopping-copy strong { text-decoration: line-through; }
 .shopping-item.done .checkbox { background: var(--mint); border-color: var(--mint); }
 .shopping-footnote { margin: 6px 2px 0; color: #6b7d79; font-size: 11px; line-height: 1.55; }
+.image-preview-layer { position: fixed; z-index: 160; inset: 0; background: rgba(4,29,27,.78); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 22px; }
+.image-preview { position: relative; width: min(100%, 420px); margin: 0; background: var(--paper); border-radius: 22px; padding: 14px; box-shadow: 0 18px 40px rgba(5,29,27,.28); }
+.image-preview img { width: 100%; max-height: 68vh; object-fit: contain; border-radius: 14px; background: #f3f1ea; display: block; }
+.image-preview figcaption { margin-top: 11px; display: flex; flex-direction: column; gap: 3px; padding: 0 4px 2px; }
+.image-preview figcaption strong { font-size: 16px; letter-spacing: -.03em; }
+.image-preview figcaption small { color: #7a6a4e; font-size: 12px; font-weight: 700; }
+.image-preview-close { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: #18302e; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
 .map-button { width: 100%; margin-top: 17px; border: 0; border-radius: 14px; background: var(--green); color: white; padding: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
 .map-button svg:last-child { margin-left: auto; }
 .reservation-sheet-head { display: flex; align-items: center; }
