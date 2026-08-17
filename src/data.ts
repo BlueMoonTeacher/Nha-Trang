@@ -12,6 +12,8 @@ export type PlanItem = {
   reservationId?: string
   mapQuery?: string
   highlight?: boolean
+  memo?: string
+  shoppingList?: boolean
 }
 
 export type TripDay = {
@@ -41,11 +43,11 @@ export const tripDays: TripDay[] = [
       { id: 'd20-pickup', time: '01:10', title: '르모어 호텔 이동', subtitle: '프라이빗 픽업 차량 · 성인 5명', duration: '약 50분', transport: '예약 픽업', description: '마이리얼트립 공항 픽업 프라이빗 단독 차량으로 르모어 호텔까지 이동합니다.', tips: ['차량 기사 연락처는 바우처에서 확인', '호텔에 늦은 체크인 시간을 미리 공유'], action: '예약완료', reservationId: 'airport-pickup', mapQuery: 'Le More Hotel Nha Trang', highlight: true },
       { id: 'd20-late-checkin', time: '02:00', title: '르모어 체크인 & 취침', subtitle: '2인실 3개 · 약 14만원', description: '짐을 간단히 정리하고 오전 일정 전까지 휴식합니다.', mapQuery: 'Le More Hotel Nha Trang' },
       { id: 'd20-breakfast', time: '06:00', title: '조식 & 체크아웃', subtitle: '르모어 호텔 · 짐 보관', duration: '약 2시간', serviceLabel: '짐 보관' },
-      { id: 'd20-temple', time: '09:00', title: '포나가르 사원', subtitle: '르모어 호텔에서 차로 약 15분', duration: '1시간 30분', transport: 'Grab', description: '비교적 선선한 오전에 둘러봐요. 사원·물놀이·머드스파가 이어지므로 너무 짧지 않고 갈아입기 편한 옷과 샌들을 착용해요.', tips: ['어깨와 무릎을 가릴 얇은 긴팔 셔츠·가디건 준비', '너무 짧은 옷은 피하고 갈아입기 쉬운 옷 착용', '입구의 무료 가운 대여 가능'], action: '필수', mapQuery: 'Ponagar Temple Nha Trang' },
+      { id: 'd20-temple', time: '09:00', title: '포나가르 사원', subtitle: '르모어 호텔에서 차로 약 15분', duration: '1시간 30분', transport: 'Grab', description: '비교적 선선한 오전에 둘러봐요. 사원·물놀이·머드스파가 이어지므로 너무 짧지 않고 갈아입기 편한 옷과 샌들을 착용해요.', tips: ['어깨와 무릎을 가릴 얇은 긴팔 셔츠·가디건 준비', '너무 짧은 옷은 피하고 갈아입기 쉬운 옷 착용', '입구의 무료 가운 대여 가능'], action: '필수', mapQuery: 'Ponagar Temple Nha Trang', memo: '포나가르 사원 일정이 빨리 끝나면 내려오는 길에 담시장 들렀다가 라냐로!' },
       { id: 'd20-lunch', time: '11:00', title: '점심 · 라냐', subtitle: '식사권 구매 완료 · 5명', duration: '1시간', transport: 'Grab', description: '마이리얼트립에서 라냐 식사권 구매가 확정됐습니다. 곱창쌀국수, 비빔쌀국수와 넴느엉을 맛봐요.', tips: ['이용 전 바우처 사용 방법 확인', '식당 도착 시 모바일 바우처 제시'], action: '예약완료', reservationId: 'lanha-ticket', mapQuery: 'La Nha Nha Trang restaurant' },
       { id: 'd20-coffee', time: '12:00', title: 'CCCP 커피 홍방점', subtitle: '라냐에서 도보 4분', duration: '1시간', transport: '도보', tips: ['반미판 반미 포장 · 도보 1분', '그릭수블라키 치킨랩 포장 · 도보 5분'], mapQuery: 'CCCP Coffee Hong Bang Nha Trang' },
       { id: 'd20-luggage', time: '13:00', title: '르모어 호텔에서 짐 찾기', subtitle: '도보 4분 또는 Grab 1분', transport: '도보', serviceLabel: '짐 찾기' },
-      { id: 'd20-mart', time: '13:10', title: '롯데마트 장보기', subtitle: '나트랑점 또는 골드코스트점', duration: '약 1시간 20분', transport: 'Grab', description: '선물 아이쇼핑과 판랑 투어용 간식, 숙소에서 마실 음료를 준비해요.', mapQuery: 'Lotte Mart Nha Trang' },
+      { id: 'd20-mart', time: '13:10', title: '롯데마트 장보기', subtitle: '나트랑점 또는 골드코스트점', duration: '약 1시간 20분', transport: 'Grab', description: '선물 아이쇼핑과 판랑 투어용 간식, 숙소에서 마실 음료를 준비해요. 장보기 리스트에서 살 물건을 미리 보고 체크해요.', mapQuery: 'Lotte Mart Nha Trang', shoppingList: true },
       { id: 'd20-checkin', time: '15:00', title: '아미아나 리조트 체크인', subtitle: '1박 · 약 125만원', duration: '1시간', transport: 'Grab', description: '짐을 풀고 리조트를 한 바퀴 둘러봅니다.', mapQuery: 'Amiana Resort Nha Trang' },
       { id: 'd20-swim', time: '16:00', title: '아미아나 수영', subtitle: '래쉬가드로 갈아입고 머드스파까지 한 번에', duration: '1시간 30분', description: '숙소에서 래쉬가드로 갈아입고 물놀이 가방에 머드스파 후 입을 옷과 젖은 래쉬가드를 넣을 방수가방을 챙겨 나가요.', tips: ['물놀이 가방 · 갈아입을 옷 · 방수가방/지퍼백 · 방수팩 챙기기', '물놀이 후 수건으로 물기만 닦기', '버기카 좌석에 수건을 깔고 머드스파로 바로 이동', '리조트 공용 타월을 이용하므로 객실 수건은 가져가지 않아도 됨'], action: '필수' },
       { id: 'd20-spa', time: '17:30', title: '노을 보며 머드스파', subtitle: '성인 5명 · 총 3,000,000동', duration: '60분', description: '아미아나 스파 오픈뷰 머드배스 예약이 확정됐습니다. 수영장에서 바로 이동해 스파복으로 갈아입고 이용해요.', tips: ['스파복으로 갈아입을 때 젖은 래쉬가드는 방수가방에 넣기', '머드스파 후 샤워하고 미리 챙긴 옷으로 갈아입기', '숙소에 들러 래쉬가드를 정리하고 화장·머리 등 재정비', '19:45 로비에서 TOM79 픽업 차량 탑승', '변경·취소는 48시간 전까지', '타월·머드복·차·물·과자·스팀·사우나 포함'], action: '예약완료', reservationId: 'amiana-mud', mapQuery: 'Amiana Resort Mud Bath' },
@@ -74,7 +76,7 @@ export const tripDays: TripDay[] = [
       { id: 'd22-souvenir', time: '14:00', title: '키사 수비니어', subtitle: '마그넷 · 티코스터', duration: '30분', transport: '도보 2분', mapQuery: 'Kissa Souvenir Nha Trang' },
       { id: 'd22-coffee', time: '14:30', title: 'CCCP 커피 1호점', subtitle: '척칩 고구마튀김 함께 먹기', duration: '1시간', transport: '도보', mapQuery: 'CCCP Coffee Nha Trang' },
       { id: 'd22-market', time: '15:40', title: '담시장 쇼핑', subtitle: '망고젤리 · 크록스 · 의류', duration: '1시간 20분', transport: 'Grab', tips: ['접이식 장바구니 챙기기'], mapQuery: 'Dam Market Nha Trang' },
-      { id: 'd22-mart', time: '17:10', title: '롯데마트 마지막 쇼핑', subtitle: '동선에 따라 가까운 지점 선택', duration: '1시간 10분', transport: 'Grab', tips: ['접이식 장바구니 챙기기'], mapQuery: 'Lotte Mart Nha Trang' },
+      { id: 'd22-mart', time: '17:10', title: '롯데마트 마지막 쇼핑', subtitle: '동선에 따라 가까운 지점 선택', duration: '1시간 10분', transport: 'Grab', tips: ['접이식 장바구니 챙기기', '20일에 못 산 물건은 장보기 리스트에서 다시 확인'], mapQuery: 'Lotte Mart Nha Trang', shoppingList: true },
       { id: 'd22-dinner', time: '18:30', title: '저녁 · 퍼틴 (Phở Thìn)', subtitle: '포한푹에서 변경된 최종 일정', duration: '1시간', transport: 'Grab', description: '에어컨 이슈로 포한푹 대신 퍼틴 체인점에서 쌀국수를 먹습니다.', highlight: true, mapQuery: 'Pho Thin Nha Trang' },
       { id: 'd22-spa', time: '20:00', title: '궁스파 로열마사지', subtitle: '성인 5명 · 90분 예약 확정', duration: '2시간', transport: '예약 픽업·공항 샌딩', serviceLabel: '짐 찾기', description: '오전 픽업부터 짐 보관, 오후 8시 마사지, 오후 10시 공항 샌딩까지 예약이 확정됐습니다.', tips: ['마사지 시작 10분 전 도착', '12:00 윈덤 픽업 · 추가 220,000동', '22:00 공항 샌딩 · 추가 250,000동'], action: '예약완료', reservationId: 'gung-spa', mapQuery: 'Gung Spa Nha Trang' },
       { id: 'd22-airport', time: '23:00', title: '깜라인 국제공항 도착', subtitle: '가족 모두 수하물과 여권 확인', transport: '스파 샌딩 / 차량', mapQuery: 'Cam Ranh International Airport' },
@@ -217,6 +219,92 @@ export const checklistGroups: ChecklistGroup[] = [
     { id: 'app-esim', label: 'eSIM 또는 로밍 준비' },
   ] },
 ]
+
+export type ShoppingItem = {
+  id: string
+  name: string
+  localName: string
+  hint: string
+  image: string
+  badge?: string
+}
+
+export type ShoppingGroup = {
+  id: string
+  title: string
+  note?: string
+  items: ShoppingItem[]
+}
+
+export const lotteMartGroups: ShoppingGroup[] = [
+  {
+    id: 'gifts', title: '선물 · 기념품',
+    items: [
+      { id: 'shop-colgate', name: '콜게이트 하트치약', localName: 'Colgate Max Fresh Rainbow Fresh', hint: 'Heart Cooling Crystals가 들어 있는 100g 튜브. 복숭아·베리 등 향도 같이 봐요.', image: 'shopping/colgate-heart.jpg' },
+      { id: 'shop-bapchien', name: '밥찌엔 옥수수과자', localName: 'Bắp chiên', hint: '바삭한 튀긴 옥수수. 헝끄엉(Hùng Cường) 등 노란 봉지로 찾아요.', image: 'shopping/bap-chien.jpg' },
+      { id: 'shop-mango', name: '망고젤리', localName: 'HB Hoa Binh · Kẹo dẻo xoài bóc vỏ', hint: '껍질 벗기는 망고젤리. 개별 포장이라 나눠 먹기 좋아요.', image: 'shopping/mango-jelly.jpg' },
+      { id: 'shop-coconut', name: '남프엉 커피맛 코코넛칩', localName: 'Nam Phương Bakery · Mứt dừa vị cà phê', hint: '크라프트 봉지에 초록 라벨. 남프엉 매장 제품이에요.', image: 'shopping/coconut-chips.jpg' },
+      { id: 'shop-macadamia', name: '뷰모리 마카다미아', localName: 'Viewmory · Vietnam Nuts Maccadamia 500g', hint: 'VIETNAM NUTS라고 적힌 500g 파우치예요.', image: 'shopping/macadamia.jpg' },
+      { id: 'shop-jam', name: '골든팜 과일청', localName: 'Golden Farm Sinh tố xoài', hint: '망고 스무디 베이스. 덜 달고 과육이 많아요. 탄산수 에이드·하이볼·요거트에 쓰고, 패션프루트도 좋아요. 작은 사이즈로.', image: 'shopping/golden-farm.jpg' },
+      { id: 'shop-ricepaper', name: '얇은 라이스 페이퍼', localName: 'Bánh tráng mỏng', hint: '월남쌈용 아주 얇은 원형 쌀종이. mỏng이라고 적힌 것을 고르세요.', image: 'shopping/rice-paper.jpg' },
+    ],
+  },
+  {
+    id: 'beer', title: '리조트 맥주',
+    note: '사이공 스페셜 6캔 + 라루 또는 333 6캔 정도가 적당해요. 24캔 박스까지는 안 사도 돼요.',
+    items: [
+      { id: 'shop-saigon', name: '사이공 스페셜', localName: 'Saigon Special 4.9%', hint: '1순위. 여행 왔다는 느낌이 나고 도수 4.9%라 무난해요.', image: 'shopping/saigon-special.jpg', badge: '1순위' },
+      { id: 'shop-larue', name: '라루', localName: 'Larue 4.2%', hint: '조금 더 가볍게 마시기 좋아요.', image: 'shopping/larue.jpg' },
+      { id: 'shop-333', name: '333 맥주', localName: '333 · Ba Ba Ba 4.3%', hint: '베트남 클래식 느낌이에요.', image: 'shopping/beer-333.jpg' },
+      { id: 'shop-tiger', name: '타이거', localName: 'Tiger Beer', hint: '익숙한 맛이 필요하면 이것도 있어요.', image: 'shopping/tiger-beer.jpg' },
+    ],
+  },
+  {
+    id: 'drinks', title: '리조트 음료',
+    note: '술 안 마실 때는 코코넛워터를 냉장고에 넣어 두고, C2는 한두 번 마셔 보세요.',
+    items: [
+      { id: 'shop-coco', name: '비나밀크 코코넛워터', localName: 'Vinamilk Coco Fresh 330ml', hint: '차갑게 마시는 제품. 리조트 냉장고용으로 좋아요.', image: 'shopping/coco-fresh.jpg' },
+      { id: 'shop-c2', name: 'C2 레몬 녹차', localName: 'C2 Green Tea Lemon', hint: '베트남에서 한두 번 마셔볼 만한 병음료예요.', image: 'shopping/c2-lemon.jpg' },
+      { id: 'shop-c2freeze', name: 'C2 프리즈 레몬민트', localName: 'C2 Freeze Lemon Mint', hint: '더 시원한 맛을 좋아하면 이쪽으로.', image: 'shopping/c2-freeze.jpg' },
+    ],
+  },
+  {
+    id: 'desert', title: '사막 투어',
+    note: '초콜릿·크림 과자는 녹거나 질척해질 수 있어요. 말린 과일·크래커·누룽지 위주로 가져가요.',
+    items: [
+      { id: 'shop-pocari', name: '포카리 스웨트', localName: 'Pocari Sweat 500ml', hint: '사막에서 이온음료가 꽤 유용해요.', image: 'shopping/pocari.jpg' },
+      { id: 'shop-revive', name: '리바이브', localName: 'Revive 500ml', hint: '현지에서 흔한 이온음료예요.', image: 'shopping/revive.jpg' },
+      { id: 'shop-water', name: '생수 작은 병', localName: 'Aquafina / Lavie 500ml', hint: '들고 다니기 편한 500ml로 챙기세요.', image: 'shopping/water-bottles.jpg' },
+      { id: 'shop-driedmango', name: '말린 망고', localName: 'Xoài sấy dẻo · Choice L Fruit Joy', hint: '젤리와 달라서 안 녹고 이동 중 먹기 좋아요.', image: 'shopping/dried-mango.jpg', badge: '사막 강추' },
+    ],
+  },
+  {
+    id: 'snacks', title: '간식 · 비상식량',
+    items: [
+      { id: 'shop-banana', name: '비나밋 바나나칩', localName: 'Vinamit chuối sấy', hint: '무가당 말린 바나나도 좋아요. 과자보다 든든하고 가방에 넣기 편해요.', image: 'shopping/banana-chips.jpg' },
+      { id: 'shop-comchay', name: '누룽지 고기후레이크', localName: 'Cơm cháy chà bông', hint: '짭짤하고 바삭해서 투어 간식과 맥주 안주 둘 다 좋아요.', image: 'shopping/com-chay.jpg' },
+      { id: 'shop-gery', name: '게리 치즈 크래커', localName: 'Gery Cheese Cracker', hint: '달달짭짤해서 차 안에서 먹기 좋아요.', image: 'shopping/gery-cheese.jpg' },
+      { id: 'shop-tantan', name: '떤떤 마늘고추 땅콩', localName: 'Tân Tân đậu phộng tỏi ớt', hint: '맥주 안주 강추. 사이공 맥주랑 잘 맞아요.', image: 'shopping/tan-tan-peanuts.jpg', badge: '맥주 안주' },
+      { id: 'shop-bento', name: '벤토 매운 오징어', localName: 'Bento squid snack 18g', hint: '리조트에서 맥주랑 먹기 좋아요. 작은 포장이라 맛별로 몇 개 사도 부담 없어요.', image: 'shopping/bento-squid.jpg' },
+      { id: 'shop-oishi', name: '오시시 매운 새우과자', localName: 'Oishi snack tôm', hint: '현지에서 흔한 과자 하나 넣고 싶을 때. 작은 포장이 야외에도 편해요.', image: 'shopping/oishi-shrimp.jpg' },
+      { id: 'shop-vifon', name: '비폰 소고기 쌀국수 컵', localName: 'Vifon phở bò ly', hint: '밤에 출출할 때 비상식량. 뜨거운 물만 있으면 되고 2~3개면 충분해요.', image: 'shopping/vifon-pho.jpg' },
+    ],
+  },
+]
+
+export const lotteMartList = lotteMartGroups.flatMap((group) => group.items)
+
+export const lotteMartCartNote = {
+  title: '가족 5명 장바구니 예시',
+  lines: [
+    '맥주 10~12캔 · 사이공 스페셜 6 + 라루 또는 333 6',
+    'C2 4~5병 · 코코넛워터 3~5개',
+    '사막용 물 + 포카리 또는 리바이브',
+    '말린 망고 2봉 · 바나나칩 1~2봉 · 누룽지과자 2봉',
+    'Gery 2개 · 마늘고추 땅콩 1통 · Bento 몇 봉 · Vifon 2개',
+  ],
+  caution: '사막에는 초콜릿·크림 과자는 빼고, 말린 과일·크래커·누룽지 위주로 가져가세요.',
+}
 
 export const totalScheduleItems = tripDays.reduce((sum, day) => sum + day.items.length, 0)
 

@@ -3,9 +3,9 @@ import {
   ArrowDownUp, CalendarDays, Check, CheckCircle2, ChevronDown, ChevronRight,
   Banknote, CircleAlert, Clock3, Cloud, CloudRain, CreditCard, Download, ExternalLink, Home, Info,
   Landmark, Luggage, Mail, MapPin, MessageCircle, Navigation, Plane, ReceiptText,
-  PiggyBank, RefreshCw, ShieldCheck, ShoppingBasket, Sparkles, Tags, TicketCheck, Users, Umbrella, WalletCards, Wind,
+  PiggyBank, RefreshCw, ShieldCheck, ShoppingBasket, Sparkles, StickyNote, Tags, TicketCheck, Users, Umbrella, WalletCards, Wind,
 } from 'lucide-react'
-import { checklistGroups, confirmedChecklistState, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
+import { checklistGroups, confirmedChecklistState, lotteMartCartNote, lotteMartGroups, lotteMartList, reservations, totalScheduleItems, tripDays, type PlanItem, type Reservation } from './data'
 
 type Tab = 'home' | 'schedule' | 'bookings' | 'checklist' | 'prices' | 'tools'
 const PRIVATE_BUDGET_ROUTE_KEY = 'sJgohu0DXbjJ_lLK'
@@ -94,6 +94,10 @@ function App() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [isInstalled, setIsInstalled] = useState(() => window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone))
   const [showInstallHelp, setShowInstallHelp] = useState(false)
+  const [showShoppingList, setShowShoppingList] = useState(false)
+  const [bought, setBought] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(localStorage.getItem('nha-trang-shopping') || '{}') } catch { return {} }
+  })
 
   const checklistTotal = checklistGroups.reduce((sum, group) => sum + group.items.length, 0)
   const checklistDone = Object.values(checked).filter(Boolean).length
@@ -103,6 +107,12 @@ function App() {
   useEffect(() => {
     localStorage.setItem('nha-trang-checklist', JSON.stringify(checked))
   }, [checked])
+
+  useEffect(() => {
+    localStorage.setItem('nha-trang-shopping', JSON.stringify(bought))
+  }, [bought])
+
+  const toggleBought = (id: string) => setBought((prev) => ({ ...prev, [id]: !prev[id] }))
 
   const loadWeather = async () => {
     setWeatherError(false)
@@ -169,7 +179,7 @@ function App() {
     <div className="app-shell">
       <main>
         {activeTab === 'home' && <HomeView countdown={countdown} weather={weather} checklistDone={checklistDone} checklistTotal={checklistTotal} reservationDone={reservationDone} reservationTotal={reservationItems.length} nextTodo={nextTodo?.label} checked={checked} toggleCheck={(id) => setChecked((prev) => ({ ...prev, [id]: !prev[id] }))} goTab={goTab} setSelectedDay={setSelectedDay} isInstalled={isInstalled} showInstallHelp={showInstallHelp} installApp={installApp} />}
-        {activeTab === 'schedule' && <ScheduleView selectedDay={selectedDay} setSelectedDay={setSelectedDay} setSelectedItem={setSelectedItem} setSelectedReservation={setSelectedReservation} openMap={openMap} />}
+        {activeTab === 'schedule' && <ScheduleView selectedDay={selectedDay} setSelectedDay={setSelectedDay} setSelectedItem={setSelectedItem} setSelectedReservation={setSelectedReservation} openMap={openMap} openShopping={() => setShowShoppingList(true)} />}
         {activeTab === 'bookings' && <BookingsView setSelectedReservation={setSelectedReservation} showSchedule={(day) => { setSelectedDay(day); goTab('schedule') }} />}
         {activeTab === 'checklist' && <ChecklistView checked={checked} setChecked={setChecked} total={checklistTotal} done={checklistDone} />}
         {activeTab === 'prices' && <PriceGuideView rate={rate} />}
@@ -185,8 +195,9 @@ function App() {
         ))}
       </nav>
 
-      {selectedItem && <DetailSheet item={selectedItem} close={() => setSelectedItem(null)} openMap={openMap} />}
+      {selectedItem && <DetailSheet item={selectedItem} close={() => setSelectedItem(null)} openMap={openMap} bought={bought} toggleBought={toggleBought} />}
       {selectedReservation && <ReservationSheet reservation={selectedReservation} close={() => setSelectedReservation(null)} showSchedule={(day) => { setSelectedReservation(null); setSelectedDay(day); goTab('schedule') }} />}
+      {showShoppingList && <ShoppingSheet close={() => setShowShoppingList(false)} bought={bought} toggleBought={toggleBought} />}
     </div>
   )
 }
@@ -266,7 +277,7 @@ function HomeView({ countdown, weather, checklistDone, checklistTotal, reservati
   </div>
 }
 
-function ScheduleView({ selectedDay, setSelectedDay, setSelectedItem, setSelectedReservation, openMap }: { selectedDay: number; setSelectedDay: (value: number) => void; setSelectedItem: (item: PlanItem) => void; setSelectedReservation: (reservation: Reservation) => void; openMap: (query: string) => void }) {
+function ScheduleView({ selectedDay, setSelectedDay, setSelectedItem, setSelectedReservation, openMap, openShopping }: { selectedDay: number; setSelectedDay: (value: number) => void; setSelectedItem: (item: PlanItem) => void; setSelectedReservation: (reservation: Reservation) => void; openMap: (query: string) => void; openShopping: () => void }) {
   const day = tripDays[selectedDay]
   return <div className="view page-view">
     <header className="page-header dark-header"><p className="eyebrow">OUR JOURNEY</p><h1>전체 일정</h1><p>{totalScheduleItems}개의 순간, 하나의 가족 여행</p></header>
@@ -284,7 +295,8 @@ function ScheduleView({ selectedDay, setSelectedDay, setSelectedItem, setSelecte
               <div className="timeline-card-top"><div><h3>{item.title}</h3>{item.subtitle && <p>{item.subtitle}</p>}</div>{item.action && <span className={`action-chip action-${item.action}`}>{item.action}</span>}</div>
               {(item.duration || item.transport || item.serviceLabel) && <div className="item-meta">{item.duration && <span className="duration-meta"><Clock3 size={14} />{item.duration}</span>}{item.transport && <span className={`transport-meta tone-${transportTone(item.transport)}`}><Navigation size={14} />{item.transport}</span>}{item.serviceLabel && <span className="service-meta"><Luggage size={14} />{item.serviceLabel}</span>}</div>}
               {item.highlight && <div className="change-note"><Info size={15} /> 변경된 최신 일정</div>}
-              <div className="card-actions"><span>자세히 보기 <ChevronRight size={15} /></span><div>{booking && <button className="booking-action" onClick={(event) => { event.stopPropagation(); setSelectedReservation(booking) }}><TicketCheck size={14} /> {booking.channel}</button>}{item.mapQuery && <button onClick={(event) => { event.stopPropagation(); openMap(item.mapQuery!) }}><MapPin size={15} /> 지도</button>}</div></div>
+              {item.memo && <div className="flex-note"><StickyNote size={15} /><div><strong>일정 변경 가능</strong><p>{item.memo}</p></div></div>}
+              <div className="card-actions"><span>자세히 보기 <ChevronRight size={15} /></span><div>{booking && <button className="booking-action" onClick={(event) => { event.stopPropagation(); setSelectedReservation(booking) }}><TicketCheck size={14} /> {booking.channel}</button>}{item.shoppingList && <button className="shopping-action" onClick={(event) => { event.stopPropagation(); openShopping() }}><ShoppingBasket size={14} /> 장보기</button>}{item.mapQuery && <button onClick={(event) => { event.stopPropagation(); openMap(item.mapQuery!) }}><MapPin size={15} /> 지도</button>}</div></div>
             </div>
           </article>
         })}
@@ -522,7 +534,7 @@ function ToolsView({ weather, weatherError, refreshWeather, rate, rateError, ref
   </div>
 }
 
-function DetailSheet({ item, close, openMap }: { item: PlanItem; close: () => void; openMap: (query: string) => void }) {
+function DetailSheet({ item, close, openMap, bought, toggleBought }: { item: PlanItem; close: () => void; openMap: (query: string) => void; bought: Record<string, boolean>; toggleBought: (id: string) => void }) {
   useEffect(() => {
     const handler = (event: KeyboardEvent) => event.key === 'Escape' && close()
     window.addEventListener('keydown', handler)
@@ -535,10 +547,49 @@ function DetailSheet({ item, close, openMap }: { item: PlanItem; close: () => vo
       <div className="sheet-time"><span>{item.time}</span>{item.action && <em>{item.action}</em>}</div>
       <h2>{item.title}</h2>{item.subtitle && <p className="sheet-subtitle">{item.subtitle}</p>}
       {(item.duration || item.transport || item.serviceLabel) && <div className="sheet-meta">{item.duration && <span className="duration-meta"><Clock3 size={17} />{item.duration}</span>}{item.transport && <span className={`transport-meta tone-${transportTone(item.transport)}`}><Navigation size={17} />{item.transport}</span>}{item.serviceLabel && <span className="service-meta"><Luggage size={17} />{item.serviceLabel}</span>}</div>}
+      {item.memo && <div className="flex-note sheet-flex-note"><StickyNote size={17} /><div><strong>일정 변경 가능</strong><p>{item.memo}</p></div></div>}
       {item.description && <p className="sheet-description">{item.description}</p>}
       {item.tips && <div className="tip-box"><strong><Info size={17} /> 꼭 확인해요</strong>{item.tips.map((tip) => <p key={tip}>{tip}</p>)}</div>}
+      {item.shoppingList && <section className="shopping-inline"><div className="shopping-inline-head"><ShoppingBasket size={16} /> 장보면 좋은 리스트</div><ShoppingListContent bought={bought} toggleBought={toggleBought} showCartNote /></section>}
       {item.mapQuery && <button className="map-button" onClick={() => openMap(item.mapQuery!)}><MapPin size={18} /> Google 지도에서 보기 <ExternalLink size={16} /></button>}
     </section>
+  </div>
+}
+
+function ShoppingSheet({ close, bought, toggleBought }: { close: () => void; bought: Record<string, boolean>; toggleBought: (id: string) => void }) {
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => event.key === 'Escape' && close()
+    window.addEventListener('keydown', handler)
+    document.body.classList.add('modal-open')
+    return () => { window.removeEventListener('keydown', handler); document.body.classList.remove('modal-open') }
+  }, [close])
+  const done = lotteMartList.filter((item) => bought[item.id]).length
+  return <div className="sheet-layer shopping-layer" role="dialog" aria-modal="true" aria-label="롯데마트 장보기 리스트" onClick={close}>
+    <section className="detail-sheet shopping-sheet" onClick={(event) => event.stopPropagation()}>
+      <button className="sheet-handle" onClick={close} aria-label="닫기"><span /></button>
+      <div className="shopping-sheet-head"><span className="shopping-sheet-icon"><ShoppingBasket size={20} /></span><div><small>LOTTE MART</small><strong>장보면 좋은 리스트</strong></div><em>{done} / {lotteMartList.length}</em></div>
+      <p className="sheet-subtitle">20일·22일 롯데마트에서 같이 보면 좋아요. 산 물건은 눌러 체크해요.</p>
+      <ShoppingListContent bought={bought} toggleBought={toggleBought} showCartNote />
+    </section>
+  </div>
+}
+
+function ShoppingListContent({ bought, toggleBought, showCartNote }: { bought: Record<string, boolean>; toggleBought: (id: string) => void; showCartNote?: boolean }) {
+  return <div className="shopping-list">
+    {lotteMartGroups.map((group) => <section key={group.id} className="shopping-group">
+      <div className="shopping-group-head"><strong>{group.title}</strong>{group.note && <p>{group.note}</p>}</div>
+      {group.items.map((item) => <button key={item.id} type="button" className={`shopping-item ${bought[item.id] ? 'done' : ''}`} onClick={() => toggleBought(item.id)}>
+        <img src={`${import.meta.env.BASE_URL}${item.image}`} alt="" />
+        <span className="shopping-copy"><strong>{item.name}{item.badge && <i>{item.badge}</i>}</strong><small>{item.localName}</small><em>{item.hint}</em></span>
+        <span className="checkbox">{bought[item.id] && <Check size={16} />}</span>
+      </button>)}
+    </section>)}
+    {showCartNote && <aside className="shopping-cart-note">
+      <strong>{lotteMartCartNote.title}</strong>
+      {lotteMartCartNote.lines.map((line) => <p key={line}>{line}</p>)}
+      <em>{lotteMartCartNote.caution}</em>
+    </aside>}
+    <p className="shopping-footnote">첨부한 실물 사진과 같은 제품을 먼저 찾고, 없으면 비슷한 제품으로 고르면 돼요.</p>
   </div>
 }
 
